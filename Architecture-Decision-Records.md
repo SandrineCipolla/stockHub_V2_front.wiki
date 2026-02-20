@@ -1,3 +1,4 @@
+# 📋 Architecture Decision Records — StockHub V2
 
 Les ADR documentent les décisions techniques significatives prises pendant le projet, leur contexte et les alternatives considérées. Ce journal est précieux pour la certification RNCP (Bloc 2 — Solutions techniques).
 
