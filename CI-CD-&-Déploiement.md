@@ -1,3 +1,4 @@
+# 🚀 CI/CD & Déploiement — StockHub V2
 
 ## Vue d'ensemble des pipelines
 
@@ -171,3 +172,4 @@ v1.3.1 — sh-stat-card UX improvements
 ---
 
 *← [[Qualite-et-Metriques]] · [[Architecture-Decision-Records]] → · [[Home]] →*
+
