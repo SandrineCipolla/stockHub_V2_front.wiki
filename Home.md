@@ -73,5 +73,3 @@ StockHub V2
 
 ---
 
-*Développé par [Sandrine Cipolla](https://github.com/SandrineCipolla)*
-
