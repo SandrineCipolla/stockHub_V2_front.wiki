@@ -1,0 +1,207 @@
+# ⚛️ Frontend Guide — stockHub_V2_front
+
+**Repository** : [github.com/SandrineCipolla/stockHub_V2_front](https://github.com/SandrineCipolla/stockHub_V2_front)  
+**Demo live** : [stock-hub-v2-front.vercel.app](https://stock-hub-v2-front.vercel.app)
+
+---
+
+## Prérequis & Installation
+
+```bash
+# Prérequis
+Node.js >= 18.0.0
+npm >= 8.0.0
+
+# Clone et installation
+git clone https://github.com/SandrineCipolla/stockHub_V2_front.git
+cd stockHub_V2_front
+npm install
+
+# Variables d'environnement
+cp .env.example .env.local
+# Configurer VITE_API_URL, VITE_AZURE_CLIENT_ID, etc.
+
+# Démarrage dev
+npm run dev   # http://localhost:5173
+```
+
+---
+
+## Structure du projet
+
+```
+stockHub_V2_front/
+├── src/
+│   ├── components/        # Composants réutilisables
+│   ├── contexts/          # ThemeContext, AuthContext
+│   ├── data/              # Données statiques / mocks
+│   ├── hooks/             # useStocks, useTheme, useFrontendState...
+│   ├── pages/             # Dashboard, StockDetail, Login...
+│   ├── types/             # Types TypeScript centralisés
+│   │   ├── index.ts       # Types métier (Stock, StockItem, StockStatus...)
+│   │   ├── components.ts  # Props des composants
+│   │   └── error.ts       # FrontendError, LoadingState
+│   └── utils/             # Utilitaires purs
+├── test/
+│   └── fixtures/          # Mocks centralisés (stock, metric, user...)
+├── documentation/         # Docs techniques internes
+├── audits/scripts/        # Scripts Lighthouse, accessibilité, FPS
+└── scripts/               # generate-sitemap.ts, etc.
+```
+
+---
+
+## Scripts disponibles
+
+```bash
+# Développement
+npm run dev              # Serveur dev HMR
+npm run build            # Build production
+npm run preview          # Preview du build
+
+# Qualité
+npm run lint             # ESLint
+npm run lint:fix         # Correction automatique
+npm run format           # Prettier
+npm run type-check       # TypeScript sans compilation
+
+# Tests
+npm run test             # Mode watch
+npm run test:run         # Une passe
+npm run test:coverage    # Coverage + rapport HTML
+
+# CI (pipeline complet)
+npm run ci:check         # quality + tests + build
+npm run ci:quality       # TypeScript + ESLint + Knip
+npm run ci:test          # Tests pour CI
+npm run ci:build         # Build pour CI
+
+# Audits
+npm run audit:full       # Lighthouse + FPS + A11y + WCAG
+npm run audit:a11y       # Accessibilité (Reduced Motion)
+npm run audit:fps        # Performance animations 60fps
+npm run audit:daltonisme # Tests daltonisme
+```
+
+---
+
+## Tests
+
+### Métriques (Décembre 2025)
+- **464 tests** passent (33 skipped pour E2E futures)
+- **93.3% coverage** global (objectif 80% largement dépassé)
+- **90-98% coverage** sur les composants
+- Temps d'exécution : ~13 secondes
+
+### Architecture des tests
+
+```
+test/
+├── fixtures/
+│   ├── stock.ts          # Mocks stocks (createMockStock, stockHubUseCases)
+│   ├── metric.ts         # Métriques dashboard
+│   ├── badge.ts          # Variantes badges
+│   ├── button.ts         # Cas d'usage boutons
+│   ├── card.ts           # Cartes conteneurs
+│   ├── input.ts          # Champs, validation
+│   ├── navigation.ts     # Liens, breadcrumb
+│   ├── user.ts           # Données utilisateur
+│   ├── notification.ts   # Notifications
+│   ├── localStorage.ts   # createLocalStorageMock()
+│   └── hooks.ts          # createMockUseStocks, createMockUseTheme...
+```
+
+Les tests suivent la convention **BDD** (Given/When/Then) et utilisent les fixtures pour éviter toute duplication.
+
+```typescript
+// Exemple de test avec fixture
+import { createMockStock } from '../fixtures/stock'
+
+describe('StockCard', () => {
+  it('affiche le statut critical en rouge', () => {
+    const stock = createMockStock({ status: 'critical', quantity: 0 })
+    render(<StockCard stock={stock} />)
+    expect(screen.getByTestId('status-badge')).toHaveClass('critical')
+  })
+})
+```
+
+### Git Hooks (Husky)
+
+**Pre-commit (~10s)** : Prettier + ESLint sur fichiers modifiés + TypeScript  
+**Pre-push (~20s)** : 464 tests + Knip (code mort) + Build
+
+---
+
+## Fonctionnalités principales
+
+### Système de statuts de stock (5 états)
+| Statut | Couleur | Icône | Comportement |
+|---|---|---|---|
+| `optimal` | Vert | CheckCircle | — |
+| `low` | Orange | AlertCircle | — |
+| `critical` | Rouge | AlertTriangle | Animation pulse |
+| `out-of-stock` | Gris | XCircle | Animation pulse |
+| `overstocked` | Bleu | TrendingUp | — |
+
+### IA Business Intelligence
+- **SmartSuggestions** : Recommandations basées sur l'historique
+- **Prédictions ML** : Alertes de rupture avec niveau de confiance
+- **Niveaux de risque** : Critical / Low / Optimal avec codes couleur
+
+### Mode Loisirs/Créatif
+7 unités flexibles : `%`, `ml`, `m`, `tubes`, `portions`, `pelotes`, `feuilles`
+
+### Accessibilité
+- **100% WCAG 2.1 Level AA** (auditée novembre 2025)
+- Navigation clavier complète, focus visible
+- Support `prefers-reduced-motion`
+- Tests daltonisme (protanopie, deutéranopie, tritanopie, achromatopsie)
+- Screen readers validés (NVDA, JAWS)
+
+---
+
+## Intégration du Design System
+
+```typescript
+// Import du package npm
+import '@stockhub/design-system/dist/index.js'
+
+// Utilisation en JSX (React + Web Components)
+function StockCard({ stock }) {
+  return (
+    <sh-stock-card>
+      <sh-status-badge status={stock.status} />
+      <sh-metric-card
+        icon="Package"
+        label={stock.label}
+        value={stock.quantity}
+        variant="success"
+      />
+    </sh-stock-card>
+  )
+}
+```
+
+Les wrappers React pour Web Components sont testés séparément (234 tests dédiés).
+
+---
+
+## CI/CD
+
+Le pipeline GitHub Actions sur chaque push :
+
+```yaml
+# .github/workflows/
+├── ci.yml          # quality + tests + build
+├── deploy.yml      # Déploiement Vercel (main branch)
+└── lighthouse.yml  # Audit Lighthouse CI
+```
+
+- **Branche main** → déploiement automatique sur Vercel
+- **Pull Requests** → vérification complète (lint + tests + build)
+- **Lighthouse CI** → score performance surveillé (seuil : 90+)
+
+---
+
+*← [[Architecture-Globale]] · [[Design-System-Guide]] → · [[Backend-Guide]] →*
