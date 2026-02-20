@@ -1,0 +1,2 @@
+---
+**StockHub V2** — Projet RNCP Niveau 7 · Ada Tech School · [GitHub](https://github.com/SandrineCipolla/stockHub_V2_front) · [App live](https://stock-hub-v2-front.vercel.app) · [Storybook](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/)
