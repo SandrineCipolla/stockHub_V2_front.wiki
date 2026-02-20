@@ -1,0 +1,23 @@
+## 🏭 StockHub V2
+
+**[Accueil](Home)**
+
+---
+
+**Architecture**
+- [Vue Globale](Architecture-Globale)
+- [Décisions Techniques](Architecture-Decision-Records)
+
+**Guides**
+- [Frontend React](Frontend-Guide)
+- [Backend Node.js](Backend-Guide)
+- [Design System](Design-System-Guide)
+
+**Qualité**
+- [Métriques & Scores](Qualite-et-Metriques)
+- [CI/CD & Déploiement](CICD-et-Deploiement)
+
+---
+
+🚀 [App live](https://stock-hub-v2-front.vercel.app)
+📖 [Storybook](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/)
