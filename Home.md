@@ -1,0 +1,77 @@
+# 🏭 StockHub V2 — Documentation Projet
+
+> Plateforme intelligente de gestion d'inventaire familial  
+> **Projet RNCP Niveau 7** — Expert en Architecture et Développement Logiciel — Ada Tech School
+
+---
+
+## 🔗 Liens Rapides
+
+| Ressource | Lien |
+|---|---|
+| 🚀 Application live | [stock-hub-v2-front.vercel.app](https://stock-hub-v2-front.vercel.app) |
+| 📖 Storybook Design System | [Chromatic](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/) |
+| 📁 Frontend V2 | [stockHub_V2_front](https://github.com/SandrineCipolla/stockHub_V2_front) |
+| ⚙️ Backend | [stockhub_back](https://github.com/SandrineCipolla/stockhub_back) |
+| 🎨 Design System | [stockhub_design_system](https://github.com/SandrineCipolla/stockhub_design_system) |
+| 📊 GitHub Project (Kanban) | [Tableau de bord](https://github.com/users/SandrineCipolla/projects/3/views/2) |
+
+---
+
+## 📐 Vue d'ensemble du projet
+
+StockHub V2 est une application web moderne permettant aux familles de gérer leur inventaire domestique (alimentation, matériel créatif, hygiène...). Elle intègre des fonctionnalités d'intelligence artificielle pour anticiper les ruptures de stock et optimiser les réapprovisionnements.
+
+Le projet est structuré en **trois repositories** interconnectés :
+
+```
+StockHub V2
+├── stockHub_V2_front     → Interface React 19 + TypeScript
+├── stockhub_back         → API Node.js/Express + DDD + Prisma
+└── stockhub_design_system → 18 Web Components Lit + Storybook
+```
+
+---
+
+## 📚 Navigation du Wiki
+
+### Architecture & Technique
+- [[Architecture-Globale]] — Vue système, choix technologiques, décisions d'architecture
+- [[Architecture-Decision-Records]] — Journal des décisions techniques (ADR)
+
+### Guides par composant
+- [[Frontend-Guide]] — React 19, TypeScript, tests, CI/CD
+- [[Backend-Guide]] — Node.js, Express, DDD, Prisma, Azure
+- [[Design-System-Guide]] — Lit Web Components, Atomic Design, Storybook
+
+### Qualité & Déploiement
+- [[Qualite-et-Metriques]] — Scores Lighthouse, coverage tests, accessibilité
+- [[CICD-et-Deploiement]] — GitHub Actions, Azure, Vercel
+
+---
+
+## 🎯 Métriques clés (Décembre 2025)
+
+| Indicateur | Score | Outil |
+|---|---|---|
+| Performance Lighthouse | **99/100** | Lighthouse CI |
+| Accessibilité WCAG AA | **96/100** ✅ | axe-core |
+| Couverture tests | **93.3%** | Vitest Coverage |
+| Tests unitaires | **464 passent** | Vitest |
+| Bundle size | **113.99 KB** gzippé | Vite |
+| EcoIndex | **Grade A** | GreenIT |
+| Vulnérabilités npm | **0** | npm audit |
+
+---
+
+## 🗓️ Contexte RNCP
+
+**Certification visée** : RNCP Niveau 7 — Expert en Architecture et Développement Logiciel  
+**École** : Ada Tech School  
+**Soutenance** : Mars 2027  
+**4 Blocs évalués** : Planification · Solutions techniques · Mise en production · Management
+
+---
+
+*Développé par [Sandrine Cipolla](https://github.com/SandrineCipolla)*
+
