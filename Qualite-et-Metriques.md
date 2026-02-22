@@ -109,6 +109,59 @@ Pages           : 90-97%
 - **Tree shaking** : Vite + ESM pour éliminer le code mort
 - **Bundle** : 113.99 KB gzippé (score EcoIndex Grade A)
 
+### Logger & Gestion des logs
+
+#### Pourquoi un logger plutôt que `console.log` directement
+
+- **Fuite d'informations en production** : `console.log` laisse des traces visibles dans les DevTools des utilisateurs — noms de variables internes, structures de données, messages de debug. Un attaquant peut exploiter ces informations pour comprendre l'architecture interne.
+- **Contrôle centralisé par environnement** : un logger unique permet d'activer/désactiver les niveaux selon `import.meta.env.PROD` sans toucher au code métier. Un seul point de configuration au lieu de `if` dispersés partout.
+- **Migration future facilitée** : le jour où l'on connecte un service de monitoring (Sentry, Azure Application Insights, Datadog), il suffit de modifier `logger.ts` pour rediriger `warn` et `error` vers le service. Zéro changement dans les 8 fichiers consommateurs.
+
+#### Le pattern `noop` expliqué
+
+```typescript
+const noop: (...args: unknown[]) => void = () => {};
+
+const isProd = import.meta.env.PROD;
+
+export const logger = {
+  debug: isProd ? noop : console.debug.bind(console),
+  info:  isProd ? noop : console.info.bind(console),
+  warn:  console.warn.bind(console),   // toujours actif
+  error: console.error.bind(console),  // toujours actif
+};
+```
+
+- **`noop` (No Operation)** : fonction vide qui accepte n'importe quels arguments et ne fait rien
+- En production, `logger.debug('données:', objet)` appelle `noop` → zéro affichage, zéro fuite
+- **Meilleur que `if (!isProd) console.log(...)`** : avec le pattern `noop`, la référence de fonction est résolue une seule fois au chargement du module. Avec un `if`, la condition est évaluée à chaque appel et les arguments sont toujours construits (concaténation de strings, sérialisation d'objets)
+- **Tree-shakeable** : Vite peut optimiser le chemin `isProd` au build time
+
+#### Niveaux implémentés et usage
+
+| Niveau | En dev | En prod | Usage |
+|---|---|---|---|
+| `debug` | ✅ Affiché | ❌ Silencieux | Infos de développement : clics UI, détails de navigation, valeurs intermédiaires |
+| `info` / `log` | ✅ Affiché | ❌ Silencieux | Événements normaux : stock créé, export réussi, session enregistrée |
+| `warn` | ✅ Affiché | ✅ **Actif** | Situations anormales non bloquantes : erreur de parsing localStorage, échec de prédiction ML pour un stock |
+| `error` | ✅ Affiché | ✅ **Actif** | Erreurs à traiter : échec de chargement du Design System, erreur API, erreur de rendu |
+
+#### Exemple d'usage
+
+```typescript
+import { logger } from '@/utils/logger';
+
+// Silencieux en production
+logger.debug('Voir détails:', stock);
+logger.info('Stock créé:', result);
+
+// Toujours visible (y compris en production)
+logger.warn('localStorage parse error:', error);
+logger.error('Échec API:', error);
+```
+
+**Fichier** : `src/utils/logger.ts` — **15 console.log/warn/error remplacés** dans 8 fichiers source (voir PR #86).
+
 ---
 
 ## Design System (stockhub_design_system)
