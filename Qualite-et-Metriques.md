@@ -162,6 +162,44 @@ logger.error('Échec API:', error);
 
 **Fichier** : `src/utils/logger.ts` — **15 console.log/warn/error remplacés** dans 8 fichiers source (voir PR #86).
 
+## Conformité RGPD
+
+### Contexte
+
+StockHub V2 utilise deux services susceptibles de traiter des données personnelles :
+- **Azure AD B2C** pour l'authentification
+- **Azure Application Insights** pour la mesure de performance (avec consentement)
+
+### Choix : localStorage pour le consentement
+
+Le choix de `localStorage` (clé `stockhub_consent`) plutôt qu'un cookie pour stocker le choix de consentement est délibéré :
+
+- **Les données stockées ne sont pas sensibles** : `'accepted'` ou `'refused'` — aucune donnée personnelle
+- **Accessibles uniquement côté client** : contrairement aux cookies, localStorage n'est jamais envoyé au serveur dans les en-têtes HTTP
+- **Simple et sans dépendance** : pas besoin de bibliothèque cookie, pas de `SameSite`/`Secure` à gérer
+- **Approprié pour des préférences UI** : c'est exactement l'usage recommandé de localStorage
+
+> **Note** : Les tokens d'authentification Azure B2C sont également stockés en localStorage (`authToken`). Une migration vers des cookies `HttpOnly` (inaccessibles en JavaScript) est prévue en Phase 2 pour améliorer la sécurité contre les attaques XSS.
+
+### Pourquoi Azure B2C est exempté du consentement
+
+Selon le RGPD (considérant 47) et les lignes directrices de la CNIL, les traitements **strictement nécessaires** à la fourniture du service ne requièrent pas de consentement explicite. Azure AD B2C gère l'authentification — sans ce traitement, l'application ne peut pas fonctionner. Il est donc exempté de la bannière de consentement.
+
+### Tableau des traitements
+
+| Cookie / Donnée | Finalité | Base légale | Consentement requis |
+|---|---|---|---|
+| Token Azure B2C (`localStorage`) | Authentification session | Strictement nécessaire | Non |
+| `stockhub_consent` (`localStorage`) | Mémorisation du choix de consentement | Strictement nécessaire | Non |
+| Azure Application Insights | Mesure de performance anonymisée | Consentement (Art. 6.1.a RGPD) | **Oui** |
+
+### Composants implémentés (PR #83)
+
+- **`CookieBanner.tsx`** : bandeau `fixed bottom-0`, lazy init avec `useState(() => !localStorage.getItem(...))`, boutons natifs `<button>` (plus simples à tester que `sh-button`)
+- **`FooterWrapper.tsx`** : wraps `<sh-footer>` + lien "Politique de confidentialité" vers `/privacy`
+- **`Privacy.tsx`** : page statique complète (responsable traitement, données collectées, droits RGPD, tableau des traitements)
+- **Route `/privacy`** : lazy-loaded dans `App.tsx`
+
 ---
 
 ## Design System (stockhub_design_system)
