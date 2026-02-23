@@ -15,6 +15,7 @@ Les ADR documentent les décisions techniques significatives prises pendant le p
 | [ADR-007](#adr-007--coexistence-api-v1-et-v2) | Coexistence API V1 et V2 | Automne 2025 | ✅ |
 | [ADR-008](#adr-008--choix-du-framework-frontend--react-19) | Choix du framework frontend : React 19 | Avr 2025 | ✅ |
 | [ADR-009](#adr-009--vite-comme-build-tool-plutôt-que-create-react-app--webpack) | Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ |
+| [ADR-010](#adr-010--css-moderne--container-queries-et-has) | CSS moderne : Container Queries et :has() | Fév 2026 | ✅ |
 
 ---
 
@@ -261,6 +262,35 @@ Remix, Next.js ont tous migré vers des bundlers modernes).
 **Résultats mesurés**
 Build de production : 113.99 KB gzippé.
 Lighthouse Performance : 99/100.
+
+---
+
+## ADR-010 — CSS moderne : Container Queries et :has()
+
+**Date** : Février 2026
+**Statut** : ✅ Accepté
+
+**Contexte**
+StockHub V2 utilise TailwindCSS avec des breakpoints viewport (`@media`) pour les layouts responsives. Deux fonctionnalités CSS modernes — `@container` et `:has()` — offrent des capacités complémentaires non disponibles via Tailwind seul.
+
+**Décision**
+Adopter `@container` pour les grilles de composants réutilisables et `:has()` pour la différenciation visuelle basée sur le contenu, dans `src/styles/index.css`.
+
+**Raisons — @container plutôt que @media pour StockGrid**
+`StockGrid` utilise des breakpoints viewport Tailwind (`lg:grid-cols-2`, `xl:grid-cols-3`). Ces breakpoints fonctionnent correctement sur le Dashboard actuel, mais échoueraient si le composant était embarqué dans une sidebar ou une modal plus étroite que le viewport. `@container` répond à la largeur du **conteneur immédiat** (`stock-grid-container`), garantissant un comportement cohérent dans n'importe quel contexte d'insertion. Les breakpoints sont définis en rem du conteneur (560px → 2 colonnes, 900px → 3 colonnes).
+
+**Raisons — :has() pour la mise en évidence des stocks en alerte**
+React pourrait gérer la mise en évidence via un state (`hasCritical`) et des classes conditionnelles, mais cela implique un re-render. `:has()` permet au CSS de détecter l'attribut `[status]` posé sur `<sh-stock-card>` (Web Component) et d'appliquer un outline discret sur le conteneur parent, de façon déclarative et synchrone. Zéro JavaScript, zéro re-render, toujours en phase avec le DOM.
+
+**Compatibilité**
+`@container` : Chrome 105+, Firefox 110+, Safari 16+ ✅
+`:has()` : Chrome 105+, Firefox 121+, Safari 15.4+ ✅
+Ces fonctionnalités couvrent 95%+ des navigateurs modernes (caniuse.com, Q1 2026).
+
+**Alternatives non retenues**
+- Plugin `tailwindcss-container-queries` : ajoute une dépendance pour ce qui peut être fait en CSS natif
+- State React + className conditionnels pour `:has()` : re-render inutile pour une information purement visuelle
+- `ResizeObserver` + JS pour `@container` : complexité injustifiée
 
 ---
 

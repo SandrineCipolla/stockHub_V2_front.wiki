@@ -161,6 +161,60 @@ describe('StockCard', () => {
 
 ---
 
+## CSS Moderne — Container Queries & :has()
+
+### Compatibilité navigateurs
+
+| Fonctionnalité | Chrome | Firefox | Safari | Support |
+|---|---|---|---|---|
+| `@container` | 105+ | 110+ | 16+ | ✅ Tous navigateurs modernes |
+| `:has()` | 105+ | 121+ | 15.4+ | ✅ Tous navigateurs modernes |
+
+### @container — Grille de stocks
+
+Le composant `StockGrid` utilise `@container` plutôt que `@media` pour son layout responsive. La grille répond à la largeur de **son conteneur** (`stock-grid-container`), pas du viewport.
+
+```css
+/* src/styles/index.css */
+.stock-grid-container {
+  container-type: inline-size;
+  container-name: stock-list;
+}
+
+/* 1 colonne par défaut → 2 à 560px container → 3 à 900px container */
+@container stock-list (min-width: 560px) {
+  .stock-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@container stock-list (min-width: 900px) {
+  .stock-grid { grid-template-columns: repeat(3, 1fr); }
+}
+```
+
+**Pourquoi pas `@media` ?** Si le composant est un jour embarqué dans une sidebar ou une modal, les breakpoints viewport (lg, xl) ne reflètent pas sa largeur réelle. `@container` garantit un comportement cohérent quel que soit le contexte d'insertion.
+
+### :has() — Indicateur visuel de stocks en alerte
+
+`:has()` permet de styler le **conteneur parent** en fonction du **statut de ses enfants** (Web Components), sans JavaScript ni re-render React.
+
+```css
+/* Outline rouge discret si la grille contient des stocks critiques ou en rupture */
+.stock-grid-container:has(sh-stock-card[status='critical']),
+.stock-grid-container:has(sh-stock-card[status='out-of-stock']) {
+  outline: 1px solid rgb(239 68 68 / 0.3);
+  outline-offset: 6px;
+}
+
+/* Outline jaune pour les stocks faibles */
+.stock-grid-container:has(sh-stock-card[status='low']) {
+  outline: 1px solid rgb(234 179 8 / 0.3);
+  outline-offset: 6px;
+}
+```
+
+**Pourquoi :has() plutôt que JS ?** Zéro re-render, déclaratif, toujours synchrone avec le DOM. Le CSS détecte l'attribut `status` posé sur `<sh-stock-card>` par React et applique le style immédiatement.
+
+---
+
 ## Intégration du Design System
 
 ```typescript
