@@ -2,6 +2,19 @@
 
 Les ADR documentent les décisions techniques significatives prises pendant le projet, leur contexte et les alternatives considérées. Ce journal est précieux pour la certification RNCP (Bloc 2 — Solutions techniques).
 
+## Index
+
+| # | Décision | Date | Statut |
+|---|---|---|---|
+| [ADR-001](#adr-001--séparation-du-design-system-en-repository-indépendant) | Séparation du Design System en repository indépendant | Oct 2025 | ✅ |
+| [ADR-002](#adr-002--web-components-lit-plutôt-que-composants-react-purs) | Web Components Lit plutôt que composants React purs | Oct 2025 | ✅ |
+| [ADR-003](#adr-003--architecture-ddd--cqrs-pour-le-backend) | Architecture DDD + CQRS pour le backend | Automne 2025 | ✅ |
+| [ADR-004](#adr-004--types-typescript-centralisés-dans-srctypes) | Types TypeScript centralisés dans src/types/ | Oct 2025 | ✅ |
+| [ADR-005](#adr-005--fixtures-de-test-centralisées-dans-testfixtures) | Fixtures de test centralisées dans test/fixtures/ | Oct 2025 | ✅ |
+| [ADR-006](#adr-006--déploiement-frontend-sur-vercel-plutôt-quazure-static-web-apps) | Déploiement frontend sur Vercel plutôt qu'Azure Static Web Apps | Automne 2025 | ✅ |
+| [ADR-007](#adr-007--coexistence-api-v1-et-v2) | Coexistence API V1 et V2 | Automne 2025 | ✅ |
+| [ADR-008](#adr-008--choix-du-framework-frontend--react-19) | Choix du framework frontend : React 19 | Avr 2025 | ✅ |
+
 ---
 
 ## ADR-001 — Séparation du Design System en repository indépendant
