@@ -168,4 +168,31 @@ Démontre la capacité à faire évoluer une architecture existante sans rupture
 
 ---
 
+## ADR-008 — Choix du framework frontend : React 19
+
+**Date** : Avril 2025  
+**Statut** : ✅ Accepté
+
+**Contexte**  
+Choix du framework principal pour StockHub V2, avec deux contraintes réelles : employabilité (projet RNCP visant une insertion professionnelle) et stratégie cross-platform (app mobile envisagée en V3).
+
+**Décision**  
+React 19 + TypeScript 5.8 + Vite 6.
+
+**Décision**
+
+**Raisons**  
+Employabilité — React représente 44.7% d'utilisation professionnelle (Stack Overflow Developer Survey 2025) et domine les offres d'emploi et d'alternance en France. Pour un projet de certification visant l'insertion professionnelle, choisir une technologie représentative du marché est une décision d'architecture à part entière.
+Stratégie cross-platform — React Native partage les mêmes paradigmes (composants, hooks, TypeScript). Une V3 mobile de StockHub pourrait réutiliser la logique métier (hooks, types, services) sans repartir de zéro. Le Design System en Web Components reste framework-agnostique et compatible avec React Native Web si nécessaire.
+React 19 spécifiquement — Les nouvelles primitives (Actions, useOptimistic) simplifient la gestion des états asynchrones. Meilleure interopérabilité native avec les Web Components — critique pour l'intégration du design system Lit.
+
+**Alternatives non retenues**
+Vue 3, Svelte, Next.js, Angular ont été identifiés mais non évalués en profondeur — le rapport coût/bénéfice ne justifiait pas une investigation poussée étant donné les contraintes de temps (développement solo, ~1 jour/semaine) et la clarté des critères de choix.
+Pourquoi pas Next.js — StockHub est une SPA entièrement authentifiée derrière Azure B2C. Le SSR de Next.js n'apporte aucune valeur sur des pages privées, et ajoute une complexité de déploiement inutile.
+
+**Conscience des tendances**
+Tendances suivies mais non retenues pour ce projet : Signals (réactivité fine-grained — Solid.js, Vue), Server Components (pertinents pour apps publiques avec SEO), Islands Architecture (Astro — optimal pour sites majoritairement statiques).
+---
+
+
 *← [[CICD-et-Deploiement]] · [[Home]] →*
