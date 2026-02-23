@@ -14,6 +14,7 @@ Les ADR documentent les décisions techniques significatives prises pendant le p
 | [ADR-006](#adr-006--déploiement-frontend-sur-vercel-plutôt-quazure-static-web-apps) | Déploiement frontend sur Vercel plutôt qu'Azure Static Web Apps | Automne 2025 | ✅ |
 | [ADR-007](#adr-007--coexistence-api-v1-et-v2) | Coexistence API V1 et V2 | Automne 2025 | ✅ |
 | [ADR-008](#adr-008--choix-du-framework-frontend--react-19) | Choix du framework frontend : React 19 | Avr 2025 | ✅ |
+| [ADR-009](#adr-009--vite-comme-build-tool-plutôt-que-create-react-app--webpack) | Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ |
 
 ---
 
@@ -183,52 +184,45 @@ Démontre la capacité à faire évoluer une architecture existante sans rupture
 
 ## ADR-008 — Choix du framework frontend : React 19
 
-**Date** : Avril 2025  
-**Statut** : ✅ Accepté  
+**Date** : Avril 2025
+**Statut** : ✅ Accepté
 
----
-
-### Contexte
-
-Choix du framework principal pour StockHub V2, avec deux contraintes réelles : 
-employabilité (projet RNCP visant une insertion professionnelle) et stratégie 
+**Contexte**
+Choix du framework principal pour StockHub V2, avec deux contraintes réelles :
+employabilité (projet RNCP visant une insertion professionnelle) et stratégie
 cross-platform (app mobile envisagée en V3).
 
-### Décision
-
+**Décision**
 React 19 + TypeScript 5.8 + Vite 6.
 
-### Raisons
-
-**Employabilité** — React représente 44.7% d'utilisation professionnelle 
-(Stack Overflow Developer Survey 2025) et domine les offres d'emploi et 
-d'alternance en France. Pour un projet de certification visant l'insertion 
-professionnelle, choisir une technologie représentative du marché est une 
+**Raisons**
+**Employabilité** — React représente 44.7% d'utilisation professionnelle
+(Stack Overflow Developer Survey 2025) et domine les offres d'emploi et
+d'alternance en France. Pour un projet de certification visant l'insertion
+professionnelle, choisir une technologie représentative du marché est une
 décision d'architecture à part entière.
 
-**Stratégie cross-platform** — React Native partage les mêmes paradigmes 
-(composants, hooks, TypeScript). Une V3 mobile de StockHub pourrait réutiliser 
-la logique métier (hooks, types, services) sans repartir de zéro. Le Design 
-System en Web Components reste framework-agnostique et compatible avec 
+**Stratégie cross-platform** — React Native partage les mêmes paradigmes
+(composants, hooks, TypeScript). Une V3 mobile de StockHub pourrait réutiliser
+la logique métier (hooks, types, services) sans repartir de zéro. Le Design
+System en Web Components reste framework-agnostique et compatible avec
 React Native Web si nécessaire.
 
-**React 19 spécifiquement** — Les nouvelles primitives (Actions, `useOptimistic`) 
-simplifient la gestion des états asynchrones. Meilleure interopérabilité native 
+**React 19 spécifiquement** — Les nouvelles primitives (Actions, `useOptimistic`)
+simplifient la gestion des états asynchrones. Meilleure interopérabilité native
 avec les Web Components — critique pour l'intégration du design system Lit.
 
-### Alternatives non retenues
-
-Vue 3, Svelte, Next.js, Angular ont été identifiés mais non évalués en 
-profondeur — le rapport coût/bénéfice ne justifiait pas une investigation 
-poussée étant donné les contraintes de temps (développement solo, ~1 jour/semaine) 
+**Alternatives non retenues**
+Vue 3, Svelte, Next.js, Angular ont été identifiés mais non évalués en
+profondeur — le rapport coût/bénéfice ne justifiait pas une investigation
+poussée étant donné les contraintes de temps (développement solo, ~1 jour/semaine)
 et la clarté des critères de choix.
 
-**Pourquoi pas Next.js** — StockHub est une SPA entièrement authentifiée 
-derrière Azure B2C. Le SSR de Next.js n'apporte aucune valeur sur des pages 
+**Pourquoi pas Next.js** — StockHub est une SPA entièrement authentifiée
+derrière Azure B2C. Le SSR de Next.js n'apporte aucune valeur sur des pages
 privées, et ajoute une complexité de déploiement inutile.
 
-### Conscience des tendances
-
+**Conscience des tendances**
 Tendances suivies mais non retenues pour ce projet :
 
 - **Signals** (Solid.js, Vue) — réactivité fine-grained plus performante que le VDOM
@@ -237,5 +231,37 @@ Tendances suivies mais non retenues pour ce projet :
 
 ---
 
+## ADR-009 — Vite comme build tool plutôt que Create React App / Webpack
+
+**Date** : Avril 2025
+**Statut** : ✅ Accepté
+
+**Contexte**
+Choix de l'outil de build pour le frontend React 19 + TypeScript.
+Create React App (CRA) était le standard historique mais est officiellement
+déprécié depuis 2023.
+
+**Décision**
+Vite 6 avec le plugin `@vitejs/plugin-react`.
+
+**Raisons**
+CRA est déprécié — la documentation React officielle ne le recommande plus
+depuis 2023. Vite offre un démarrage quasi-instantané (HMR < 100ms vs
+plusieurs secondes avec Webpack) grâce aux ES modules natifs en développement.
+La configuration TypeScript et les alias de chemins (`@/`) sont nativement
+supportés sans éjection. Vite est recommandé par l'écosystème React (Vite,
+Remix, Next.js ont tous migré vers des bundlers modernes).
+
+**Alternatives non retenues**
+- Create React App : déprécié officiellement, non maintenu
+- Webpack standalone : complexité de configuration injustifiée pour un projet solo
+- Parcel : moins adopté en entreprise, écosystème plus restreint
+- Turbopack (Next.js) : lié à Next.js, non applicable à une SPA Vite
+
+**Résultats mesurés**
+Build de production : 113.99 KB gzippé.
+Lighthouse Performance : 99/100.
+
+---
 
 *← [[CICD-et-Deploiement]] · [[Home]] →*
