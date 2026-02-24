@@ -177,6 +177,57 @@ npm run audit:daltonisme # Tests daltonisme
 
 ---
 
+## Gestion des données — Règles importantes
+
+### Pas de données mockées en fallback
+
+`useStocks.ts` communique **uniquement avec le backend réel** via `StocksAPI`. Il n'y a aucune donnée fictive utilisée comme fallback silencieux.
+
+**Comportement attendu selon l'état de la BDD :**
+
+| État | Comportement UI |
+|---|---|
+| BDD avec données | Dashboard affiche les stocks |
+| BDD vide | Dashboard affiche une liste vide |
+| API inaccessible | Erreur explicite remontée à l'UI |
+
+### Ce qui a été supprimé (et pourquoi)
+
+Avant la PR `feat/backend-integration`, deux problèmes existaient dans `useStocks.ts` :
+
+**1. Données mockées comme valeur initiale**
+```ts
+// ❌ Avant — 7 stocks fictifs s'affichaient au chargement
+useLocalStorageState<Stock[]>('stocks', stockData)
+
+// ✅ Après — état vide, les vraies données viennent de l'API
+useLocalStorageState<Stock[]>('stocks', [])
+```
+
+**2. Fallback silencieux sur les mocks**
+```ts
+// ❌ Avant — l'erreur API était avalée, les mocks s'affichaient
+if (stocks && stocks.length > 0) {
+  return stocks; // retournait stockData sans aucune erreur visible
+}
+
+// ✅ Après — l'erreur remonte proprement
+throw createFrontendError('network', 'Impossible de charger les stocks depuis le serveur');
+```
+
+Le fichier `src/data/stockData.ts` (7 stocks de peinture/couture) a été supprimé.
+
+### Données de test — Seeds Prisma (à venir)
+
+Pour disposer de données réalistes sans saisie manuelle, des seeds Prisma seront mis en place dans le cadre de l'environnement staging (issue #93) :
+
+```bash
+npx prisma db seed   # peuple la BDD avec des données de test
+```
+
+Voir issue [#93 — feat: mettre en place un environnement staging](https://github.com/SandrineCipolla/stockHub_V2_front/issues/93).
+
+---
 ## Tests
 
 ### Métriques (Décembre 2025)
