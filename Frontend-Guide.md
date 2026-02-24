@@ -51,6 +51,98 @@ stockHub_V2_front/
 
 ---
 
+## Authentification Azure AD B2C
+
+L'authentification repose sur **MSAL Browser** (`@azure/msal-browser`) et **MSAL React** (`@azure/msal-react`).
+
+### Fichiers clés
+
+| Fichier | Rôle |
+|---|---|
+| `src/config/authConfig.ts` | Config MSAL : clientId, authority B2C, scopes, policies |
+| `src/config/msalInstance.ts` | Singleton `PublicClientApplication` partagé |
+| `src/main.tsx` | Initialisation MSAL + `MsalProvider` |
+| `src/App.tsx` | Guard d'authentification (`useIsAuthenticated`) |
+| `src/services/api/ConfigManager.ts` | Injection du Bearer token dans chaque requête API |
+
+### Pattern singleton MSAL
+
+L'instance MSAL est créée une seule fois dans `src/config/msalInstance.ts` et importée partout où elle est nécessaire. Cela garantit qu'il n'y a qu'une seule instance dans l'application (le système de modules ES assure le singleton naturellement).
+
+```typescript
+// src/config/msalInstance.ts
+import { PublicClientApplication } from '@azure/msal-browser';
+import { msalConfig } from './authConfig';
+
+export const msalInstance = new PublicClientApplication(msalConfig);
+```
+
+### Flux d'authentification
+
+```
+Utilisateur non connecté
+        │
+        ▼
+  <LoginScreen>  →  instance.loginRedirect(loginRequest)
+                              │
+                              ▼
+                    Azure AD B2C (redirect)
+                              │
+                              ▼
+                  Retour app → MSAL setActiveAccount
+                              │
+                              ▼
+              useIsAuthenticated() → true → <Routes>
+```
+
+### Acquisition du token pour les appels API
+
+`ConfigManager.getToken()` appelle `acquireTokenSilent` directement via le singleton, sans passer par `localStorage` :
+
+```typescript
+// src/services/api/ConfigManager.ts
+const getToken = async (): Promise<string | null> => {
+  const account = msalInstance.getActiveAccount();
+  if (!account) return null;
+
+  try {
+    const response = await msalInstance.acquireTokenSilent({
+      ...loginRequest,
+      account,
+    });
+    return response.accessToken;
+  } catch (error) {
+    // Session B2C expirée → relance une authentification interactive
+    if (error instanceof InteractionRequiredAuthError) {
+      await msalInstance.acquireTokenRedirect({ ...loginRequest, account });
+    }
+    return null;
+  }
+};
+```
+
+Le token est automatiquement renouvelé par MSAL si nécessaire. Si la session B2C est expirée et que le renouvellement silencieux est impossible, `acquireTokenRedirect` redirige vers B2C.
+
+### Guard d'authentification dans App.tsx
+
+```tsx
+function ProtectedComponent() {
+  const { instance } = useMsal();
+  const isAuthenticated = useIsAuthenticated();
+
+  if (!isAuthenticated) {
+    return (
+      <LoginScreen
+        onLogin={() => instance.loginRedirect(loginRequest)}
+      />
+    );
+  }
+
+  return <BrowserRouter>...</BrowserRouter>;
+}
+```
+
+---
 ## Scripts disponibles
 
 ```bash
