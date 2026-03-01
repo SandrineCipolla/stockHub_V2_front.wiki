@@ -30,14 +30,6 @@ Vercel : déploiement automatique
 https://stock-hub-v2-front.vercel.app ✅
 ```
 
-**Configuration Vercel** (`vercel.json`) :
-```json
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
-}
-```
-(SPA routing — toutes les routes renvoient vers `index.html`)
-
 ### Git Hooks locaux (Husky)
 
 ```bash
@@ -67,43 +59,48 @@ feature branch push → Build + Tests Playwright + Audit conventions
                        + Deploy GitHub Pages (rapport Lighthouse)
 ```
 
-**Chromatic** : chaque PR génère une URL de preview pour review visuelle des composants. Détecte automatiquement les changements visuels entre versions.
-
-**GitHub Pages** : rapport Lighthouse public à chaque push sur master.
-
 ---
 
 ## Backend — stockhub_back
 
-### Workflow CI
+### Workflow CI (4 jobs)
 
-```yaml
-Jobs :
-├── lint         # ESLint TypeScript
-├── test         # Jest (TDD)
-├── test:integration  # Supertest
-└── build        # Compilation TypeScript
+```
+continuous-integration  → toutes les branches (push + PR)
+    ├── tsc --noEmit
+    ├── npm run lint
+    └── npm run test:unit (142 tests Jest)
+
+e2e-tests               → PR vers main + workflow_dispatch
+    ├── MySQL 8.0 sidecar
+    ├── prisma migrate deploy + npm run db:seed
+    ├── npm run build (Webpack → dist/index.js)
+    ├── node dist/index.js &
+    ├── wait-on /api-docs.json (60s)
+    └── npm run test:e2e (Playwright + Azure B2C ROPC)
+
+deploy-to-staging       → workflow_dispatch uniquement
+    └── curl Render deploy hook
+
+build-and-deploy        → push sur main uniquement
+    └── Azure App Service (zip deploy)
 ```
 
-### Déploiement Azure
+### Déploiement Backend
 
 ```
 git push main
     ↓
-GitHub Actions : lint + test + build ✅
+continuous-integration ✅
     ↓
-Docker build (Dockerfile)
+npm run build (Webpack)
     ↓
-Azure Container Registry
+zip release (dist/ + node_modules/ + prisma/)
     ↓
-Azure App Service (restart automatique)
+Azure App Service — deploy
+    ↓
+https://stockhub-back-bqf8e6fbf6dzd6gs.westeurope-01.azurewebsites.net ✅
 ```
-
-**Infrastructure Azure** :
-- **Azure App Service** : Backend Node.js (container Docker)
-- **Azure MySQL Flexible Server** : Base de données
-- **Azure AD B2C** : Authentification (tokens JWT)
-- **Application Insights** : Monitoring, logs, alertes
 
 ---
 
@@ -111,8 +108,23 @@ Azure App Service (restart automatique)
 
 | Environnement | Frontend | Backend | Base de données |
 |---|---|---|---|
-| **Local** | `localhost:5173` | `localhost:3000` | MySQL Azure (démarrer manuellement) |
-| **Production** | Vercel | Azure App Service | Azure MySQL |
+| **Local** | `localhost:5173` | `localhost:3006` (Docker) | MySQL Docker (port 3308) |
+| **Staging** | Vercel preview | Render.com (branche `staging`) | Aiven MySQL (free tier) |
+| **Production** | Vercel | Azure App Service F1 | Azure MySQL Flexible Server |
+
+### Infrastructure Backend
+
+| Service | Usage |
+|---|---|
+| Azure App Service F1 | Backend Node.js (zip deploy) |
+| Azure MySQL Flexible Server | Base de données production |
+| Azure AD B2C | Authentification OAuth2 (PKCE + ROPC) |
+| Application Insights | Monitoring et logs |
+| Render.com | Backend staging (branche `staging`) |
+| Aiven MySQL | Base de données staging |
+
+> ⚠️ **Azure App Service plan F1** : quota 60 min CPU/jour.
+> `npm run azure:stop` après les tests, `npm run azure:start` avant.
 
 ### Variables d'environnement
 
@@ -123,12 +135,7 @@ VITE_AZURE_CLIENT_ID=...
 VITE_AZURE_TENANT_ID=...
 ```
 
-**Backend** (`.env`) :
-```env
-DATABASE_URL=mysql://user:pass@host/db
-AZURE_CLIENT_ID=...
-ALLOWED_ORIGINS=http://localhost:5173,...
-```
+**Backend** — voir `docs/technical/environments-setup.md` pour la liste complète par environnement.
 
 ---
 
@@ -137,10 +144,9 @@ ALLOWED_ORIGINS=http://localhost:5173,...
 | Branche | Usage | Déploiement |
 |---|---|---|
 | `main` | Code stable, production | ✅ Auto (Vercel / Azure) |
-| `feature/xxx` | Développement | ❌ |
-| `fix/xxx` | Corrections | ❌ |
-
-Les PR vers `main` déclenchent le pipeline complet avant merge.
+| `staging` | Validation pre-prod | ✅ Auto (Render) |
+| `feat-issue-XX-description` | Développement | ❌ |
+| `fix-issue-XX-description` | Corrections | ❌ |
 
 ---
 
@@ -148,15 +154,9 @@ Les PR vers `main` déclenchent le pipeline complet avant merge.
 
 **Frontend** : Release Please automatique génère les releases GitHub et met à jour `CHANGELOG.md` à chaque merge sur main.
 
-```
-v1.5.1 (30 Dec 2025) — dernière release
-```
+**Backend** : Release Please — version actuelle `v2.4.0`
 
-**Design System** : Versioning manuel + `npm version patch|minor|major`
-
-```
-v1.3.1 — sh-stat-card UX improvements
-```
+**Design System** : Versioning manuel + `npm version patch|minor|major` — version `v1.3.1`
 
 ---
 
