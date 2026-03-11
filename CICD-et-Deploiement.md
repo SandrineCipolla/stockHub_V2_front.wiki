@@ -106,11 +106,13 @@ https://stockhub-back-bqf8e6fbf6dzd6gs.westeurope-01.azurewebsites.net ✅
 
 ## Environnements
 
-| Environnement | Frontend | Backend | Base de données |
-|---|---|---|---|
-| **Local** | `localhost:5173` | `localhost:3006` (Docker) | MySQL Docker (port 3308) |
-| **Staging** | Vercel preview | Render.com (branche `staging`) | Aiven MySQL (free tier) |
-| **Production** | Vercel | Azure App Service F1 | Azure MySQL Flexible Server |
+> Documentation complète : **[[Environnements]]**
+
+| Environnement | Frontend | Backend |
+|---|---|---|
+| **Local** | `localhost:5173` | `localhost:3006` (Docker) |
+| **Staging** | Vercel — branche `staging` | Render.com |
+| **Production** | Azure Static Web Apps | Azure App Service |
 
 ### Infrastructure Backend
 
