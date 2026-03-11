@@ -74,6 +74,28 @@ Configuré dans Azure Portal → App Registration → Authentication (Single-pag
 
 > Azure SWA gère nativement le routing SPA (fallback sur `index.html`) — pas de configuration supplémentaire.
 
+### Azure AD B2C — Redirect URIs production
+
+Configuré dans Azure Portal → App Registration → Authentication (Single-page application) :
+- `https://brave-field-03611eb03.5.azurestaticapps.net/` ⚠️ à vérifier/ajouter avant premier déploiement
+
+### Secrets GitHub requis (repo `stockHub_V2_front`)
+
+À configurer dans **Settings → Secrets and variables → Actions** avant le premier déploiement :
+
+| Secret | Description |
+|---|---|
+| `AZURE_STATIC_WEB_APPS_API_TOKEN_BRAVE_FIELD_03611EB03` | Token Azure SWA (récupérer dans Azure Portal → ressource `stockhub-front` → Manage deployment token) |
+| `VITE_API_SERVER_URL_PROD` | URL Azure App Service backend |
+| `VITE_CLIENT_ID` | Client ID Azure AD B2C |
+| `VITE_TENANT_NAME` | `stockhubb2c` |
+| `VITE_AUTHORITY_DOMAIN` | `stockhubb2c.b2clogin.com` |
+| `VITE_SIGN_UP_SIGN_IN_POLICY` | `B2C_1_signupsignin` |
+| `VITE_FORGOT_PASSWORD_POLICY` | `B2C_1_passwordreset` |
+| `VITE_EDIT_PROFILE_POLICY` | `B2C_1_edit_profile` |
+| `VITE_SCOPE_READ` | Scope lecture B2C |
+| `VITE_SCOPE_WRITE` | Scope écriture B2C |
+
 ### Backend — Azure App Service
 
 - **URL** : `https://stockhub-back-bqf8e6fbf6dzd6gs.westeurope-01.azurewebsites.net`
