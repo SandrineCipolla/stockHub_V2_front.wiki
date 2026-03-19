@@ -228,13 +228,65 @@ npx prisma db seed   # peuple la BDD avec des données de test
 Voir issue [#93 — feat: mettre en place un environnement staging](https://github.com/SandrineCipolla/stockHub_V2_front/issues/93).
 
 ---
+
+## Gestion des items — StockDetailPage
+
+### Vue détaillée d'un stock
+
+La page `StockDetailPage` (`src/pages/StockDetailPage.tsx`) affiche le détail d'un stock et permet de gérer ses items.
+
+Elle combine deux hooks :
+- `useStockDetail(stockId)` — chargement des données du stock + items agrégés
+- `useItems(stockId)` — mutations CRUD sur les items (add, update, delete)
+
+### Fonctionnalités
+
+| Feature | Détail |
+|---|---|
+| Table paginée | 20 items par page, navigation Précédent/Suivant |
+| Filter chips | Tous / Rupture / Critique / Stock bas / OK |
+| Edition inline | Clic sur la quantité → input ; blur/Entrée → `updateItem` ; Escape → annule |
+| ItemFormModal | Modale create (avec quantité initiale) ou edit (sans quantité) |
+| Prédictions IA | Section accordéon repliée par défaut, affiche le count d'alertes |
+
+### Logique de statut des items
+
+Le statut est calculé côté client par `getItemStatus(item)` :
+
+| Condition | Statut |
+|---|---|
+| `quantity > minimumStock` | OK (optimal) |
+| `quantity === minimumStock` | Stock bas — à la limite, une utilisation = rupture |
+| `0 < quantity < minimumStock` | Critique — en-dessous du minimum |
+| `quantity === 0` | Rupture |
+
+### Composants
+
+- `src/components/items/ItemFormModal.tsx` — modale create/edit item (label, description, stock minimum, quantité initiale en create)
+- `src/components/stocks/StockFormModal.tsx` — modale create/edit stock (label, description, catégorie)
+
+### API Items
+
+Endpoints : `GET|POST /api/v2/stocks/:stockId/items` et `PATCH|DELETE /api/v2/stocks/:stockId/items/:itemId`
+
+```typescript
+// UpdateItemData — tous les champs sont optionnels
+interface UpdateItemData {
+  quantity?: number;
+  label?: string;
+  description?: string;
+  minimumStock?: number;
+}
+```
+
+---
+
 ## Tests
 
-### Métriques (Décembre 2025)
-- **464 tests** passent (33 skipped pour E2E futures)
-- **93.3% coverage** global (objectif 80% largement dépassé)
+### Métriques (Mars 2026)
+- **422+ tests** passent (22 skipped pour E2E futures)
 - **90-98% coverage** sur les composants
-- Temps d'exécution : ~13 secondes
+- Temps d'exécution : ~11 secondes
 
 ### Architecture des tests
 

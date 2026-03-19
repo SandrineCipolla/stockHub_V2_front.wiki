@@ -50,14 +50,14 @@ StockHub V2
 
 ---
 
-## 🎯 Métriques clés (Février 2026)
+## 🎯 Métriques clés (Mars 2026)
 
 | Indicateur | Score | Outil |
 |---|---|---|
 | Performance Lighthouse | **99/100** | Lighthouse CI |
 | Accessibilité WCAG AA | **96/100** ✅ | axe-core |
 | Couverture tests | **74.97%** | Vitest Coverage |
-| Tests unitaires | **378 passent** | Vitest |
+| Tests unitaires | **422+ passent** | Vitest |
 | Bundle size | **113.99 KB** gzippé | Vite |
 | EcoIndex | **Grade A** | GreenIT |
 | Vulnérabilités npm | **0** | npm audit |

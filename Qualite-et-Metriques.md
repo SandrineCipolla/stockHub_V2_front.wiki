@@ -1,6 +1,6 @@
 # 📊 Qualité & Métriques — StockHub V2
 
-## Tableau de bord qualité (Février 2026)
+## Tableau de bord qualité (Mars 2026)
 
 | Indicateur | Score | Objectif | Outil |
 |---|---|---|---|
@@ -10,12 +10,12 @@
 | EcoIndex | **Grade A** ✅ | Grade C+ | GreenIT |
 | Couverture tests (global) | **74.97%** | > 80% | Vitest v8 |
 | Coverage composants critiques | **90-100%** ✅ | > 80% | Vitest v8 |
-| Tests passants | **371** ✅ | — | Vitest 3.2 |
+| Tests passants | **422+** ✅ | — | Vitest 3.2 |
 | Vulnérabilités npm | **0** ✅ | 0 critique | npm audit |
 | Erreurs TypeScript | **0** ✅ | 0 | tsc --noEmit |
 | Bundle size | **113.99 KB** gzippé | — | Vite |
 | Build time | **~5s** | — | Vite |
-| Tests execution | **~12s** | — | Vitest 3.2 |
+| Tests execution | **~11s** | — | Vitest 3.2 |
 
 ---
 
