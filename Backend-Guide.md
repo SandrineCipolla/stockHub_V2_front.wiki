@@ -97,7 +97,7 @@ PATCH  /api/v2/stocks/:stockId                 → Modifier un stock
 DELETE /api/v2/stocks/:stockId                 → Supprimer un stock (+ ses items)
 GET    /api/v2/stocks/:stockId/items           → Items d'un stock
 POST   /api/v2/stocks/:stockId/items           → Ajouter un item
-PATCH  /api/v2/stocks/:stockId/items/:itemId   → Modifier la quantité d'un item
+PATCH  /api/v2/stocks/:stockId/items/:itemId   → Modifier un item (label, description, minimumStock, quantity — tous optionnels)
 ```
 
 Catégories valides : `alimentation` | `hygiene` | `artistique`
@@ -142,7 +142,7 @@ npm run db:seed             # Peupler la base avec des données de test
 ## Tests
 
 ```bash
-npm run test:unit        # 142 tests unitaires (Jest)
+npm run test:unit        # 159 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
