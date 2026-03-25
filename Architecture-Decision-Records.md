@@ -295,3 +295,24 @@ Ces fonctionnalités couvrent 95%+ des navigateurs modernes (caniuse.com, Q1 202
 ---
 
 *← [[CICD-et-Deploiement]] · [[Home]] →*
+
+---
+
+## ADR-013 (Backend) — Provider LLM : Ollama local vs OpenRouter cloud
+
+**Date** : Mars 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-013 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-013-llm-provider-local-vs-cloud.md)
+
+**Contexte**
+Évaluation du provider LLM pour le module IA StockHub (profil consommateur, suggestions de réapprovisionnement). Spike conduit en deux phases avec données synthétiques 90 jours (critère RNCP C2.5).
+
+**Décision**
+**OpenRouter** (`openrouter/free`) retenu pour dev et production. Ollama écarté définitivement.
+
+**Raisons clés**
+- Latence ~2.5s vs ~30s local — seuil cible < 3s respecté
+- Ollama sature sur payload réaliste : tronque l'input, hallucine, ignore des stocks entiers
+- Ollama non déployable sur Azure App Service (pas de GPU)
+- OpenRouter détecte les patterns de consommation et produit des recommandations actionnables
+
