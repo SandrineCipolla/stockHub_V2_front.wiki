@@ -316,3 +316,26 @@ Ces fonctionnalités couvrent 95%+ des navigateurs modernes (caniuse.com, Q1 202
 - Ollama non déployable sur Azure App Service (pas de GPU)
 - OpenRouter détecte les patterns de consommation et produit des recommandations actionnables
 
+
+---
+
+## ADR-014 (Backend) — Prédictions de stock : algorithmes déterministes
+
+**Date** : Mars 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-014 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-014-stock-prediction-deterministic.md)
+
+**Contexte**
+StockHub doit prédire quand un stock va s'épuiser et recommander des réassorts. Deux approches évaluées : algorithmes déterministes sur l'historique de consommation vs modèles ML.
+
+**Décision**
+**Algorithmes déterministes** basés sur les 90 derniers jours d'`ItemHistory`. ML écarté pour cette phase.
+
+**Raisons clés**
+- Données insuffisantes pour entraîner un modèle ML fiable
+- Algorithmes lisibles, testables unitairement, sans dépendance externe
+- Azure App Service F1 : ressources incompatibles avec du ML embarqué
+- Architecture extensible : les interfaces `IItemHistoryRepository` / `IPredictionRepository` permettront un swap ML ultérieur sans toucher aux couches supérieures
+
+**Stratégie de cache**
+`GET /prediction` retourne la dernière prédiction sauvegardée si elle existe. Un cron job quotidien (ticket #135) assurera la fraîcheur des données.

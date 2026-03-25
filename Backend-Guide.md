@@ -51,7 +51,8 @@ src/
 │   ├── stock-management/
 │   │   ├── manipulation/      # Command side (CQRS — Write)
 │   │   └── visualization/     # Query side (CQRS — Read)
-│   └── authorization/         # Entités famille, rôles
+│   ├── authorization/         # Entités famille, rôles
+│   └── prediction/            # Interfaces prédiction IA (IItemHistoryRepository, IPredictionRepository)
 ├── infrastructure/             # Repositories Prisma
 ├── api/                        # Controllers, routes, DTOs
 ├── authentication/             # Azure AD B2C (Passport Bearer)
@@ -90,17 +91,32 @@ Chaque requête nécessite : `Authorization: Bearer <JWT_TOKEN>`
 ### Endpoints V2
 
 ```
-GET    /api/v2/stocks                          → Liste des stocks de l'utilisateur
-GET    /api/v2/stocks/:stockId                 → Détail d'un stock
-POST   /api/v2/stocks                          → Créer un stock
-PATCH  /api/v2/stocks/:stockId                 → Modifier un stock
-DELETE /api/v2/stocks/:stockId                 → Supprimer un stock (+ ses items)
-GET    /api/v2/stocks/:stockId/items           → Items d'un stock
-POST   /api/v2/stocks/:stockId/items           → Ajouter un item
-PATCH  /api/v2/stocks/:stockId/items/:itemId   → Modifier un item (label, description, minimumStock, quantity — tous optionnels)
+GET    /api/v2/stocks                                        → Liste des stocks de l'utilisateur
+GET    /api/v2/stocks/:stockId                               → Détail d'un stock
+POST   /api/v2/stocks                                        → Créer un stock
+PATCH  /api/v2/stocks/:stockId                               → Modifier un stock
+DELETE /api/v2/stocks/:stockId                               → Supprimer un stock (+ ses items)
+GET    /api/v2/stocks/:stockId/items                         → Items d'un stock
+POST   /api/v2/stocks/:stockId/items                         → Ajouter un item
+PATCH  /api/v2/stocks/:stockId/items/:itemId                 → Modifier un item (label, description, minimumStock, quantity — tous optionnels)
+DELETE /api/v2/stocks/:stockId/items/:itemId                 → Supprimer un item
+
+# Prédictions IA
+GET    /api/v2/stocks/:stockId/items/:itemId/history         → Historique de consommation (?days=90)
+GET    /api/v2/stocks/:stockId/items/:itemId/prediction      → Prédiction de stock (daysUntilEmpty, trend, recommendedRestock)
 ```
 
 Catégories valides : `alimentation` | `hygiene` | `artistique`
+
+### Documentation Swagger
+
+La documentation interactive est disponible à :
+- **Local** : http://localhost:3006/api-docs
+- **Prod** : https://stockhub-back-bqf8e6fbf6dzd6gs.westeurope-01.azurewebsites.net/api-docs
+- **Spec JSON** : `/api-docs.json`
+- **Spec YAML** : `/api-docs.yaml`
+
+Le fichier source est `docs/openapi.yaml` — à mettre à jour manuellement à chaque modification d'endpoint.
 
 ### Test avec Postman
 
@@ -119,14 +135,24 @@ L'authentification utilise le flow **ROPC** Azure B2C — lancer `🔑 Get Token
 ### Schéma (Prisma)
 
 ```
-users    → id, email
-stocks   → id, label, description, category, userId
-items    → id, label, description, quantity, minimumStock, stockId
+users           → id, email
+stocks          → id, label, description, category, userId
+items           → id, label, description, quantity, minimumStock, stockId
+item_history    → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
+stock_prediction → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock, simulatedFallback, generatedAt
 ```
 
 **Relations** :
 - `users (1) → (N) stocks`
 - `stocks (1) → (N) items` (cascade delete)
+- `items (1) → (N) item_history`
+- `items (1) → (N) stock_prediction`
+
+### Historique & Prédictions
+
+Chaque action sur un item (ajout, modification de quantité) enregistre automatiquement un `ItemHistory` avec le type de changement (`CONSUMPTION`, `RESTOCK`, `ADJUSTMENT`).
+
+Le `StockPredictionService` calcule des prédictions déterministes à partir des 90 derniers jours d'historique. Voir [ADR-014](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-014-stock-prediction-deterministic.md).
 
 ### Migrations Prisma
 
@@ -134,7 +160,7 @@ items    → id, label, description, quantity, minimumStock, stockId
 npx prisma migrate dev      # Développement (crée une migration)
 npx prisma migrate deploy   # Production (applique les migrations)
 npx prisma studio           # Interface visuelle
-npm run db:seed             # Peupler la base avec des données de test
+npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ```
 
 ---
@@ -142,7 +168,7 @@ npm run db:seed             # Peupler la base avec des données de test
 ## Tests
 
 ```bash
-npm run test:unit        # 159 tests unitaires (Jest)
+npm run test:unit        # 170 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
