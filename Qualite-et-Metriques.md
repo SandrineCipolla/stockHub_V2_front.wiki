@@ -5,12 +5,12 @@
 | Indicateur | Score | Objectif | Outil |
 |---|---|---|---|
 | Performance Lighthouse | **99/100** ✅ | > 85 | Lighthouse CI |
-| Accessibilité WCAG AA | **96/100** ✅ | > 95 | axe-core |
-| SEO Lighthouse | **90+/100** ✅ | > 90 | Lighthouse |
+| Accessibilité WCAG AA | **94/100** 🔧 | > 95 (en cours) | axe-core |
+| SEO Lighthouse | **100/100** ✅ | > 90 | Lighthouse |
 | EcoIndex | **Grade A** ✅ | Grade C+ | GreenIT |
 | Couverture tests (global) | **74.97%** | > 80% | Vitest v8 |
 | Coverage composants critiques | **90-100%** ✅ | > 80% | Vitest v8 |
-| Tests passants | **422+** ✅ | — | Vitest 3.2 |
+| Tests passants | **485** ✅ | — | Vitest 3.2 |
 | Vulnérabilités npm | **0** ✅ | 0 critique | npm audit |
 | Erreurs TypeScript | **0** ✅ | 0 | tsc --noEmit |
 | Bundle size | **113.99 KB** gzippé | — | Vite |
@@ -25,8 +25,8 @@
 
 ```
 Performance   : 99/100  ⚡
-Accessibility : 96/100  ♿
-SEO           : 90+/100 🔍
+Accessibility : 94/100 ♿
+SEO           : 100/100 🔍
 Best Practices: ✅
 ```
 

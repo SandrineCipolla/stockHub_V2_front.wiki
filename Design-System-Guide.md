@@ -2,7 +2,7 @@
 
 **Repository** : [github.com/SandrineCipolla/stockhub_design_system](https://github.com/SandrineCipolla/stockhub_design_system)  
 **Storybook live** : [Chromatic](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/)  
-**Package npm** : `@stockhub/design-system` v1.3.1
+**Package npm** : `@stockhub/design-system` v1.3.2
 
 ---
 
@@ -218,3 +218,28 @@ export * from './components/atoms/mon-composant/sh-mon-composant'
 ---
 
 *← [[Frontend-Guide]] · [[Qualite-et-Metriques]] → · [[Home]] →*
+
+---
+
+## Releases automatiques (Release Please)
+
+Depuis mars 2026, le DS utilise **Release Please** pour automatiser les releases.
+
+**Workflow** : `.github/workflows/release-please.yml` sur la branche `master`.
+
+- Chaque merge de Conventional Commit dans `master` → PR de release créée/mise à jour automatiquement
+- Merge de la PR de release → tag Git + GitHub Release créés
+
+**Versions publiées** :
+
+| Version | Date | Changements |
+|---|---|---|
+| v1.3.2 | Mars 2026 | Fix aria-label propagation sh-button, Storybook v10 |
+| v1.3.1 | Avant mars 2026 | Version initiale |
+
+---
+
+## Correctifs accessibilité (v1.3.2)
+
+- **`sh-button`** : ajout de `attribute: 'aria-label'` sur le décorateur `@property` — l'attribut HTML `aria-label` est maintenant correctement propagé au `<button>` interne dans le Shadow DOM (fix Lighthouse `button-name`)
+- **Issues ouvertes** : #33 (sh-header notifications label mismatch), #34 (button-name persistant)

@@ -36,7 +36,7 @@ stockHub_V2_front/
 │   ├── contexts/          # ThemeContext, AuthContext
 │   ├── data/              # Données statiques / mocks
 │   ├── hooks/             # useStocks, useTheme, useFrontendState...
-│   ├── pages/             # Dashboard, StockDetail, Login...
+│   ├── pages/             # LandingPage (public), Dashboard, StockDetailPage, Analytics, Privacy
 │   ├── types/             # Types TypeScript centralisés
 │   │   ├── index.ts       # Types métier (Stock, StockItem, StockStatus...)
 │   │   ├── components.ts  # Props des composants
@@ -454,3 +454,25 @@ Le pipeline GitHub Actions sur chaque push :
 ---
 
 *← [[Architecture-Globale]] · [[Design-System-Guide]] → · [[Backend-Guide]] →*
+
+---
+
+## Landing Page publique
+
+`src/pages/LandingPage.tsx` — accessible sans authentification à la route `/`.
+
+**Sections** : Hero (stats clés), Features (6 cartes Lucide), Démo IA (DEMO_PREDICTIONS statiques), Tech Stack, CTA.
+
+**DEMO_PREDICTIONS** : tableau statique codé en dur dans `LandingPage.tsx` — sert uniquement à illustrer le composant `StockPrediction` en démo visuelle. Ces données ne viennent pas du backend.
+
+**Routes** :
+
+| Route | Composant | Accès |
+|---|---|---|
+| `/` | `LandingPage` | Public (non authentifié) |
+| `/dashboard` | `Dashboard` | Authentifié |
+| `/stocks/:id` | `StockDetailPage` | Authentifié |
+| `/analytics` | `Analytics` | Authentifié |
+| `/privacy` | `Privacy` | Public |
+
+**SEO/GEO** : `index.html` contient JSON-LD SoftwareApplication, OG tags, canonical. `public/llms.txt` pour les crawlers IA.

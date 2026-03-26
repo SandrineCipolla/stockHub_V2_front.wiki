@@ -158,7 +158,7 @@ VITE_AZURE_TENANT_ID=...
 
 **Backend** : Release Please — version actuelle `v2.4.0`
 
-**Design System** : Versioning manuel + `npm version patch|minor|major` — version `v1.3.1`
+**Design System** : Release Please automatique (depuis mars 2026, branche `master`) — version `v1.3.2`
 
 ---
 
