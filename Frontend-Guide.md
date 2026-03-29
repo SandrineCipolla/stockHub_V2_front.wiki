@@ -284,7 +284,7 @@ interface UpdateItemData {
 ## Tests
 
 ### Métriques (Mars 2026)
-- **422+ tests** passent (22 skipped pour E2E futures)
+- **526 tests** passent (22 skipped pour E2E futures)
 - **90-98% coverage** sur les composants
 - Temps d'exécution : ~11 secondes
 
@@ -343,6 +343,95 @@ describe('StockCard', () => {
 - **SmartSuggestions** : Recommandations basées sur l'historique
 - **Prédictions ML** : Alertes de rupture avec niveau de confiance
 - **Niveaux de risque** : Critical / Low / Optimal avec codes couleur
+
+
+---
+
+## Prédictions & Historique Backend (Mars 2026)
+
+### Contexte
+
+La `StockDetailPage` intègre les endpoints backend de prédiction et d'historique de consommation. Si le backend est disponible, les prédictions utilisent des données réelles (taux de consommation journalier, recommandation de réapprovisionnement). Sinon, une simulation locale est utilisée en silencieux avec un message d'avertissement UX.
+
+### Endpoints consommés
+
+| Endpoint | Méthode | Description |
+|---|---|---|
+| `/api/v2/stocks/:stockId/items/:itemId/prediction` | GET | Prédiction IA pour un article |
+| `/api/v2/stocks/:stockId/items/:itemId/history?days=90` | GET | Historique de consommation (90j par défaut) |
+
+### Service API — `PredictionsAPI`
+
+`src/services/api/predictionsAPI.ts`
+
+```typescript
+export interface ItemPrediction {
+  itemId: number;
+  stockId: number;
+  daysUntilEmpty: number;
+  trend: 'INCREASING' | 'STABLE' | 'DECREASING';
+  avgDailyConsumption: number;
+  recommendedRestock: number;
+  computedAt: string;
+}
+
+export interface ItemHistory {
+  itemId: number;
+  days: number;
+  entries: HistoryEntry[];
+}
+
+export class PredictionsAPI {
+  static async fetchItemPrediction(stockId, itemId): Promise<ItemPrediction>
+  static async fetchItemHistory(stockId, itemId, days?): Promise<ItemHistory>
+}
+```
+
+### Hook — `usePredictions`
+
+`src/hooks/usePredictions.ts` — suit le pattern `useAsyncAction` du projet (pas React Query).
+
+```typescript
+const { loadPrediction, loadHistory, isLoading, errors, resetErrors } =
+  usePredictions(stockId, itemId);
+
+// isLoading.prediction | isLoading.history
+// errors.prediction    | errors.history
+// resetErrors.prediction() | resetErrors.history()
+```
+
+### Utilitaire — `computePredictions`
+
+`src/utils/stockPredictions.ts` — accepte un `predictionMap` optionnel :
+
+```typescript
+computePredictions(items, predictionMap?: Record<number, ItemPrediction>)
+```
+
+| Source | `avgDailyConsumption` | `recommendedRestock` | `simulatedFallback` |
+|---|---|---|---|
+| API (backend) | `apiPrediction.avgDailyConsumption` | `apiPrediction.recommendedRestock` | `false` |
+| Simulation locale | 10% de `quantity` (min 1) | `max(10, minimumStock * 3)` | `true` |
+
+### UX — `simulatedFallback`
+
+Quand au moins une prédiction est simulée (backend indisponible ou article sans historique) :
+
+```tsx
+{hasSimulatedFallback && (
+  <p>Données insuffisantes — estimation approximative</p>
+)}
+```
+
+Aucune erreur visible : la dégradation est silencieuse sauf pour ce message.
+
+### Tests
+
+| Fichier | Tests | Ce qui est couvert |
+|---|---|---|
+| `src/services/api/__tests__/predictionsAPI.test.ts` | 13 | URL correcte, réponses parsées, IDs string/number, erreurs 404/500/403 |
+| `src/hooks/__tests__/usePredictions.test.ts` | 15 | loadPrediction, loadHistory, isLoading, errors, resetErrors, états indépendants |
+| `src/utils/__tests__/stockPredictions.test.ts` | 13 | Filtrage items, fallback simulé, données API, risk levels, out-of-stock edge case |
 
 ### Mode Loisirs/Créatif
 7 unités flexibles : `%`, `ml`, `m`, `tubes`, `portions`, `pelotes`, `feuilles`
