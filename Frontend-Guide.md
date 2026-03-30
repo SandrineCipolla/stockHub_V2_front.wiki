@@ -284,7 +284,7 @@ interface UpdateItemData {
 ## Tests
 
 ### Métriques (Mars 2026)
-- **526 tests** passent (22 skipped pour E2E futures)
+- **546 tests** passent (22 skipped pour E2E futures)
 - **90-98% coverage** sur les composants
 - Temps d'exécution : ~11 secondes
 
@@ -359,6 +359,7 @@ La `StockDetailPage` intègre les endpoints backend de prédiction et d'historiq
 |---|---|---|
 | `/api/v2/stocks/:stockId/items/:itemId/prediction` | GET | Prédiction IA pour un article |
 | `/api/v2/stocks/:stockId/items/:itemId/history?days=90` | GET | Historique de consommation (90j par défaut) |
+| `/api/v2/stocks/:stockId/suggestions` | GET | Suggestions IA (LLM ou déterministes) pour un stock |
 
 ### Service API — `PredictionsAPI`
 
@@ -381,9 +382,19 @@ export interface ItemHistory {
   entries: HistoryEntry[];
 }
 
+export interface BackendSuggestion {
+  itemId: number;
+  type: 'RESTOCK' | 'OVERSTOCK' | 'TREND_ALERT' | 'EXPIRY_ALERT' | 'OPTIMIZATION';
+  priority: 'high' | 'medium' | 'low';
+  title: string;
+  description: string;
+  source: 'llm' | 'deterministic';
+}
+
 export class PredictionsAPI {
   static async fetchItemPrediction(stockId, itemId): Promise<ItemPrediction>
   static async fetchItemHistory(stockId, itemId, days?): Promise<ItemHistory>
+  static async getStockSuggestions(stockId): Promise<BackendSuggestion[]>
 }
 ```
 
@@ -399,6 +410,17 @@ const { loadPrediction, loadHistory, isLoading, errors, resetErrors } =
 // errors.prediction    | errors.history
 // resetErrors.prediction() | resetErrors.history()
 ```
+
+### Hook — `useSuggestions`
+
+`src/hooks/useSuggestions.ts` — pattern `useAsyncAction`, pour les suggestions IA du stock.
+
+```typescript
+const { loadSuggestions, isLoading, error, resetError } = useSuggestions(stockId);
+// Retourne BackendSuggestion[] — chaque suggestion a un champ source: 'llm' | 'deterministic'
+```
+
+> **Note** : dans `StockDetailPage`, l'appel est fait directement via `PredictionsAPI.getStockSuggestions()` dans un `useEffect` (évite une boucle infinie due au changement de référence du hook). `useSuggestions` reste disponible pour d'autres composants.
 
 ### Utilitaire — `computePredictions`
 
@@ -425,13 +447,28 @@ Quand au moins une prédiction est simulée (backend indisponible ou article san
 
 Aucune erreur visible : la dégradation est silencieuse sauf pour ce message.
 
+### UX — Distinction LLM vs déterministe (`AIAlertBannerWrapper`)
+
+Le composant affiche une distinction visuelle selon le `source` des suggestions :
+
+| Source | Badge | Footer |
+|---|---|---|
+| `'llm'` | `<Sparkles>` IA (violet) | "Propulsé par IA • Mistral via OpenRouter" |
+| `'deterministic'` | `<TrendingDown>` Calcul (gris) | "Suggestions basées sur vos données" |
+
+- **Skeleton loading** : affiché pendant l'appel LLM (`isLoading={true}`)
+- **Dashboard** : toutes les suggestions locales ont `source: 'deterministic'` → footer automatique
+- **StockDetailPage** : suggestions backend avec badges selon leur source réelle
+
 ### Tests
 
 | Fichier | Tests | Ce qui est couvert |
 |---|---|---|
 | `src/services/api/__tests__/predictionsAPI.test.ts` | 13 | URL correcte, réponses parsées, IDs string/number, erreurs 404/500/403 |
 | `src/hooks/__tests__/usePredictions.test.ts` | 15 | loadPrediction, loadHistory, isLoading, errors, resetErrors, états indépendants |
+| `src/hooks/__tests__/useSuggestions.test.ts` | 10 | loadSuggestions, source llm/deterministic, erreurs, resetError, état initial |
 | `src/utils/__tests__/stockPredictions.test.ts` | 13 | Filtrage items, fallback simulé, données API, risk levels, out-of-stock edge case |
+| `src/components/ai/__tests__/AIAlertBannerWrapper.test.tsx` | 40 | Badges LLM/Calcul, skeleton loading, footer source, priorités, rendu web component |
 
 ### Mode Loisirs/Créatif
 7 unités flexibles : `%`, `ml`, `m`, `tubes`, `portions`, `pelotes`, `feuilles`
