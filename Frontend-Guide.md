@@ -126,9 +126,14 @@ Le token est automatiquement renouvelé par MSAL si nécessaire. Si la session B
 ### Guard d'authentification dans App.tsx
 
 ```tsx
-function ProtectedComponent() {
-  const { instance } = useMsal();
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { instance, inProgress } = useMsal();
   const isAuthenticated = useIsAuthenticated();
+
+  // Attendre la fin de l'initialisation MSAL (ex: restauration de session au refresh)
+  if (inProgress !== InteractionStatus.None) {
+    return <LoadingFallback />;
+  }
 
   if (!isAuthenticated) {
     return (
@@ -138,9 +143,11 @@ function ProtectedComponent() {
     );
   }
 
-  return <BrowserRouter>...</BrowserRouter>;
+  return <>{children}</>;
 }
 ```
+
+> **Pourquoi `inProgress` ?** Au refresh de page, MSAL restaure la session de façon asynchrone. Pendant ce temps, `useIsAuthenticated()` retourne temporairement `false` et provoquait une redirection vers le login. Le guard sur `inProgress !== InteractionStatus.None` attend la fin de l'initialisation avant de décider.
 
 ---
 ## Scripts disponibles
