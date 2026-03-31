@@ -91,7 +91,7 @@ Chaque requête nécessite : `Authorization: Bearer <JWT_TOKEN>`
 ### Endpoints V2
 
 ```
-GET    /api/v2/stocks                                        → Liste des stocks de l'utilisateur
+GET    /api/v2/stocks                                        → Liste des stocks (id, label, category, totalItems, totalQuantity, criticalItemsCount, status agrégé)
 GET    /api/v2/stocks/:stockId                               → Détail d'un stock
 POST   /api/v2/stocks                                        → Créer un stock
 PATCH  /api/v2/stocks/:stockId                               → Modifier un stock
@@ -101,9 +101,10 @@ POST   /api/v2/stocks/:stockId/items                         → Ajouter un item
 PATCH  /api/v2/stocks/:stockId/items/:itemId                 → Modifier un item (label, description, minimumStock, quantity — tous optionnels)
 DELETE /api/v2/stocks/:stockId/items/:itemId                 → Supprimer un item
 
-# Prédictions IA
+# Prédictions & Suggestions IA
 GET    /api/v2/stocks/:stockId/items/:itemId/history         → Historique de consommation (?days=90)
 GET    /api/v2/stocks/:stockId/items/:itemId/prediction      → Prédiction de stock (daysUntilEmpty, trend, recommendedRestock)
+GET    /api/v2/stocks/:stockId/suggestions                   → Suggestions IA pour tous les items du stock (cache 24h, LLM Mistral via OpenRouter ou fallback déterministe)
 ```
 
 Catégories valides : `alimentation` | `hygiene` | `artistique`
@@ -139,7 +140,7 @@ users           → id, email
 stocks          → id, label, description, category, userId
 items           → id, label, description, quantity, minimumStock, stockId
 item_history    → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
-stock_prediction → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock, simulatedFallback, generatedAt
+stock_prediction → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock, simulatedFallback, generatedAt, aiSuggestions (JSON cache), aiGeneratedAt
 ```
 
 **Relations** :
@@ -168,7 +169,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 170 tests unitaires (Jest)
+npm run test:unit        # 201 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
