@@ -135,19 +135,27 @@ L'authentification utilise le flow **ROPC** Azure B2C — lancer `🔑 Get Token
 
 ### Schéma (Prisma)
 
+📖 **[Diagramme ERD complet](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/database-schema.md)** — Mermaid avec toutes les tables, relations et justifications de modélisation
+
 ```
-users           → id, email
-stocks          → id, label, description, category, userId
-items           → id, label, description, quantity, minimumStock, stockId
-item_history    → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
-stock_prediction → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock, simulatedFallback, generatedAt, aiSuggestions (JSON cache), aiGeneratedAt
+users               → id, email
+stocks              → id, label, description, category, userId
+items               → id, label, description, quantity, minimumStock, expiresAt, stockId
+item_history        → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
+stock_prediction    → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock,
+                       simulatedFallback, generatedAt, aiSuggestions (JSON cache), aiGeneratedAt
+families            → id, name, createdAt
+family_members      → id, familyId, userId, role (ADMIN/MEMBER), joinedAt
+stock_collaborators → id, stockId, userId, role (OWNER/EDITOR/VIEWER/VIEWER_CONTRIBUTOR), grantedAt, grantedBy
 ```
 
 **Relations** :
 - `users (1) → (N) stocks`
 - `stocks (1) → (N) items` (cascade delete)
 - `items (1) → (N) item_history`
-- `items (1) → (N) stock_prediction`
+- `items (1) → (1) stock_prediction`
+- `users ↔ families` via `family_members`
+- `users ↔ stocks` via `stock_collaborators` (partage avec rôles)
 
 ### Historique & Prédictions
 
@@ -169,7 +177,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 201 tests unitaires (Jest)
+npm run test:unit        # 202 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
