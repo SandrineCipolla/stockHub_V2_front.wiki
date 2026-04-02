@@ -105,6 +105,11 @@ DELETE /api/v2/stocks/:stockId/items/:itemId                 → Supprimer un it
 GET    /api/v2/stocks/:stockId/items/:itemId/history         → Historique de consommation (?days=90)
 GET    /api/v2/stocks/:stockId/items/:itemId/prediction      → Prédiction de stock (daysUntilEmpty, trend, recommendedRestock)
 GET    /api/v2/stocks/:stockId/suggestions                   → Suggestions IA pour tous les items du stock (cache 24h, LLM Mistral via OpenRouter ou fallback déterministe)
+
+# Contributions (VIEWER_CONTRIBUTOR workflow)
+POST   /api/v2/stocks/:stockId/items/:itemId/contributions    → Soumettre une contribution (quantité proposée) — VIEWER_CONTRIBUTOR+
+GET    /api/v2/stocks/:stockId/contributions                  → Lister les contributions PENDING — tous collaborateurs
+PATCH  /api/v2/stocks/:stockId/contributions/:contributionId  → Approuver ou rejeter — OWNER/EDITOR
 ```
 
 Catégories valides : `alimentation` | `hygiene` | `artistique`
@@ -177,7 +182,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 202 tests unitaires (Jest)
+npm run test:unit        # 229 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
