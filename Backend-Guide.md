@@ -110,6 +110,12 @@ GET    /api/v2/stocks/:stockId/suggestions                   → Suggestions IA 
 POST   /api/v2/stocks/:stockId/items/:itemId/contributions    → Soumettre une contribution (quantité proposée) — VIEWER_CONTRIBUTOR+
 GET    /api/v2/stocks/:stockId/contributions                  → Lister les contributions PENDING — tous collaborateurs
 PATCH  /api/v2/stocks/:stockId/contributions/:contributionId  → Approuver ou rejeter — OWNER/EDITOR
+
+# Gestion des collaborateurs
+GET    /api/v2/stocks/:stockId/collaborators                       → Lister les collaborateurs (tous rôles)
+POST   /api/v2/stocks/:stockId/collaborators                       → Ajouter un collaborateur (OWNER/EDITOR, hiérarchie)
+PATCH  /api/v2/stocks/:stockId/collaborators/:collaboratorId       → Modifier le rôle d un collaborateur
+DELETE /api/v2/stocks/:stockId/collaborators/:collaboratorId       → Retirer un collaborateur
 ```
 
 Catégories valides : `alimentation` | `hygiene` | `artistique`
@@ -182,7 +188,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 229 tests unitaires (Jest)
+npm run test:unit        # 253 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
