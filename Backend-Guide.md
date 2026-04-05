@@ -110,6 +110,7 @@ GET    /api/v2/stocks/:stockId/suggestions                   → Suggestions IA 
 POST   /api/v2/stocks/:stockId/items/:itemId/contributions    → Soumettre une contribution (quantité proposée) — VIEWER_CONTRIBUTOR+
 GET    /api/v2/stocks/:stockId/contributions                  → Lister les contributions PENDING — tous collaborateurs
 PATCH  /api/v2/stocks/:stockId/contributions/:contributionId  → Approuver ou rejeter — OWNER/EDITOR
+GET    /api/v2/contributions/pending-count                    → Nombre de contributions PENDING concernant l'utilisateur connecté (owners + contributeurs)
 
 # Gestion des collaborateurs
 GET    /api/v2/stocks/:stockId/collaborators                       → Lister les collaborateurs (tous rôles)
@@ -151,7 +152,7 @@ L'authentification utilise le flow **ROPC** Azure B2C — lancer `🔑 Get Token
 ```
 users               → id, email
 stocks              → id, label, description, category, userId
-items               → id, label, description, quantity, minimumStock, expiresAt, stockId
+items               → id, label, description, quantity, minimumStock, expiresAt, updatedAt, stockId
 item_history        → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
 stock_prediction    → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock,
                        simulatedFallback, generatedAt, aiSuggestions (JSON cache), aiGeneratedAt
