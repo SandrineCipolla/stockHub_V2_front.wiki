@@ -255,6 +255,9 @@ Elle combine deux hooks :
 | Edition inline | Clic sur la quantité → input ; blur/Entrée → `updateItem` ; Escape → annule |
 | ItemFormModal | Modale create (avec quantité initiale) ou edit (sans quantité) |
 | Prédictions IA | Section accordéon repliée par défaut, affiche le count d'alertes |
+| Colonne "Mise à jour" | Date relative de la dernière modif par item (heure si J+0 / Hier / Il y a X j) — masquée sur mobile |
+| Bannière lecture seule | Affichée pour le rôle VIEWER — informe qu'il n'a pas les droits de modification |
+| Actions par rôle | VIEWER → lecture seule · VIEWER_CONTRIBUTOR → bouton "Signaler" · OWNER/EDITOR → +/- inline |
 
 ### Logique de statut des items
 
@@ -332,6 +335,33 @@ describe('StockCard', () => {
 
 **Pre-commit (~10s)** : Prettier + ESLint sur fichiers modifiés + TypeScript  
 **Pre-push (~20s)** : 464 tests + Knip (code mort) + Build
+
+---
+
+## Collaboration & Rôles (Avril 2026)
+
+### Accès partagé
+
+Les utilisateurs invités via `stock_collaborators` peuvent accéder à la page de détail du stock. L'accès est contrôlé par le rôle :
+
+| Rôle | Droits |
+|---|---|
+| `OWNER` | Lecture + modification + suppression + gestion collaborateurs |
+| `EDITOR` | Lecture + modification des items |
+| `VIEWER` | Lecture seule — bannière informative affichée |
+| `VIEWER_CONTRIBUTOR` | Lecture + soumission de contributions (suggestions de quantité) |
+
+### Notifications
+
+Le composant `<HeaderWrapper notificationCount={n} />` affiche un badge sur la cloche avec le nombre de contributions PENDING concernant l'utilisateur (hook `usePendingContributionsCount`).
+
+**Scope du compteur** : contributions en attente sur les stocks dont l'utilisateur est OWNER + contributions que l'utilisateur a lui-même soumises.
+
+**Endpoint** : `GET /api/v2/contributions/pending-count` → `{ count: number }`
+
+### Navigation par carte
+
+Les cards de stock (`<sh-stock-card>`) sont cliquables dans leur ensemble pour naviguer vers le détail. Le bouton "Détails" a été supprimé (design system v1.3.3, prop `hide-details`).
 
 ---
 
