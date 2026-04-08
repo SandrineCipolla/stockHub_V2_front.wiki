@@ -339,3 +339,65 @@ StockHub doit prédire quand un stock va s'épuiser et recommander des réassort
 
 **Stratégie de cache**
 `GET /prediction` retourne la dernière prédiction sauvegardée si elle existe. Un cron job quotidien (ticket #135) assurera la fraîcheur des données.
+
+
+---
+
+## ADR-016 (Backend) — Style d'API : REST
+
+**Date** : Avril 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-016 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-016-rest-api-style.md)
+
+**Contexte**
+Choix du style d'API pour exposer les ressources StockHub (stocks, items, contributions, collaborateurs) à la SPA React.
+
+**Décision**
+**REST avec versioning URL** (`/api/v2/...`) retenu.
+
+**Raisons clés**
+- Ressources naturellement hiérarchiques : la structure URL reflète directement le modèle de données
+- Un seul client (SPA React) — le sur-fetching que GraphQL résout n'est pas un problème réel
+- Testabilité directe via navigateur/curl sans connaissance du schéma
+- GraphQL : complexité (resolvers, DataLoader, schéma SDL) sans bénéfice sur un CRUD à client unique
+- gRPC : non natif navigateur, nécessiterait proxy Envoy — disproportionné
+
+---
+
+## ADR-017 (Backend) — Framework HTTP : Express
+
+**Date** : Avril 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-017 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-017-express-framework.md)
+
+**Contexte**
+Choix du framework HTTP Node.js pour l'API StockHub, sachant que l'architecture DDD/CQRS est déjà définie.
+
+**Décision**
+**Express 4** retenu comme framework HTTP.
+
+**Raisons clés**
+- Minimal par conception : le framework gère le transport, le domaine gère la logique — séparation nette
+- NestJS impose ses propres modules, DI et décorateurs qui créent une superposition sur l'architecture DDD/CQRS déjà implémentée
+- Fastify : gains de performance (~2x) sans impact mesurable à l'échelle de StockHub (~10 utilisateurs)
+- Écosystème mature pour Passport Bearer, CORS, body-parser sans friction
+
+---
+
+## ADR-018 (Backend) — Stratégie de branches : GitHub Flow
+
+**Date** : Avril 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-018 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-018-github-flow.md)
+
+**Contexte**
+Choix de la stratégie de branches Git pour StockHub, développé en solo avec CI/CD automatisé (Release Please, GitHub Actions).
+
+**Décision**
+**GitHub Flow** retenu : `main` toujours déployable + branches de feature par ticket + PR.
+
+**Raisons clés**
+- Release Please gère les releases automatiquement — les branches `release/*` de GitFlow sont inutiles
+- Pas de versions parallèles en production — les branches `develop` et `hotfix/*` de GitFlow n'ont pas de raison d'être
+- GitFlow est conçu pour des équipes à releases planifiées, pas pour du déploiement continu solo
+- Trunk-Based Development écarté : requiert des feature flags et des pipelines très rapides, incompatibles avec les hooks pre-push existants
