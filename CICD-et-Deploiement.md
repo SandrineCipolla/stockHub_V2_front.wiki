@@ -69,9 +69,9 @@ feature branch push → Build + Tests Playwright + Audit conventions
 continuous-integration  → toutes les branches (push + PR)
     ├── tsc --noEmit
     ├── npm run lint
-    └── npm run test:unit (142 tests Jest)
+    └── npm run test:unit (296 tests Jest)
 
-e2e-tests               → PR vers main + workflow_dispatch
+e2e-tests               → workflow_dispatch + cron hebdomadaire (lundi 6h UTC)
     ├── MySQL 8.0 sidecar
     ├── prisma migrate deploy + npm run db:seed
     ├── npm run build (Webpack → dist/index.js)
@@ -82,7 +82,7 @@ e2e-tests               → PR vers main + workflow_dispatch
 deploy-to-staging       → workflow_dispatch uniquement
     └── curl Render deploy hook
 
-build-and-deploy        → push sur main uniquement
+build-and-deploy        → push sur main uniquement (concurrence sérialisée — pas de 409 Azure)
     └── Azure App Service (zip deploy)
 ```
 
@@ -156,7 +156,7 @@ VITE_AZURE_TENANT_ID=...
 
 **Frontend** : Release Please automatique génère les releases GitHub et met à jour `CHANGELOG.md` à chaque merge sur main.
 
-**Backend** : Release Please — version actuelle `v2.4.0`
+**Backend** : Release Please — version actuelle `v2.10.1`
 
 **Design System** : Release Please automatique (depuis mars 2026, branche `master`) — version `v1.3.2`
 

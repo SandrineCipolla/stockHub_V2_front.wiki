@@ -103,7 +103,7 @@ DELETE /api/v2/stocks/:stockId/items/:itemId                 → Supprimer un it
 
 # Prédictions & Suggestions IA
 GET    /api/v2/stocks/:stockId/items/:itemId/history         → Historique de consommation (?days=90)
-GET    /api/v2/stocks/:stockId/items/:itemId/prediction      → Prédiction de stock (daysUntilEmpty, trend, recommendedRestock)
+GET    /api/v2/stocks/:stockId/items/:itemId/prediction      → Prédiction de stock (daysUntilEmpty, trend, recommendedRestock) — 400 si itemId invalide, 404 si historique insuffisant
 GET    /api/v2/stocks/:stockId/suggestions                   → Suggestions IA pour tous les items du stock (cache 24h, LLM Mistral via OpenRouter ou fallback déterministe)
 
 # Contributions (VIEWER_CONTRIBUTOR workflow)
@@ -189,7 +189,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 253 tests unitaires (Jest)
+npm run test:unit        # 296 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
