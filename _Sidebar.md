@@ -18,6 +18,9 @@
 - [CI/CD & Déploiement](CICD-et-Deploiement)
 - [Environnements](Environnements)
 
+**Planning**
+- [Issues & Priorités](Gestion-Issues-et-Planning)
+
 ---
 
 🚀 [App live](https://stock-hub-v2-front.vercel.app)

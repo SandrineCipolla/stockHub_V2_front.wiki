@@ -73,3 +73,9 @@ StockHub V2
 
 ---
 
+
+---
+
+## 🗂️ Workflow & Planning
+
+- [[Gestion-Issues-et-Planning]] — Priorités (P0–P4), champs board (Priorité, Estimation), méthode de chiffrage
