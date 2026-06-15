@@ -16,6 +16,7 @@ Les ADR documentent les décisions techniques significatives prises pendant le p
 | [ADR-008](#adr-008--choix-du-framework-frontend--react-19) | Choix du framework frontend : React 19 | Avr 2025 | ✅ |
 | [ADR-009](#adr-009--vite-comme-build-tool-plutôt-que-create-react-app--webpack) | Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ |
 | [ADR-010](#adr-010--css-moderne--container-queries-et-has) | CSS moderne : Container Queries et :has() | Fév 2026 | ✅ |
+| [ADR-011](#adr-011--dual-view-responsive-items-mobile-cards--desktop-table) | Dual-view responsive items : mobile cards + desktop table | Juin 2026 | ✅ |
 
 ---
 
@@ -291,6 +292,39 @@ Ces fonctionnalités couvrent 95%+ des navigateurs modernes (caniuse.com, Q1 202
 - Plugin `tailwindcss-container-queries` : ajoute une dépendance pour ce qui peut être fait en CSS natif
 - State React + className conditionnels pour `:has()` : re-render inutile pour une information purement visuelle
 - `ResizeObserver` + JS pour `@container` : complexité injustifiée
+
+---
+
+---
+
+## ADR-011 — Dual-view responsive items : mobile cards + desktop table
+
+**Date** : Juin 2026
+**Statut** : ✅ Accepté
+**Issue** : #165
+
+**Contexte**
+La page `StockDetailPage` affichait les items dans un tableau HTML. Sur mobile, ce tableau était illisible et les boutons d'action (masqués derrière un `opacity-0 group-hover:opacity-100`) étaient inaccessibles sur écran tactile.
+
+**Décision**
+Approche **dual-view CSS** : deux sections coexistent dans le DOM, visibilité alternée via Tailwind :
+- `md:hidden` → `ItemMobileCard` (vue cards empilées, mobile)
+- `hidden md:block` → tableau HTML (vue desktop, inchangée)
+
+Les deux vues partagent le même state parent (`editingQuantityId`, `inlineQuantityValue`) et les mêmes callbacks.
+
+**Contrainte critique découverte : conflit `autoFocus`**
+Quand `editingQuantityId` est défini, les deux vues rendent simultanément un `<input autoFocus>`. Dans jsdom (tests) et dans les navigateurs, deux éléments avec `autoFocus` déclenchent un cycle focus/blur immédiat : le second focus déclenche le `onBlur` du premier qui remet `editingQuantityId = null` — l'input se ferme aussitôt. **Fix** : `autoFocus` retiré de `ItemMobileCard` uniquement (l'input desktop le conserve pour l'UX clavier).
+
+**Impact tests**
+jsdom ne filtre pas le CSS — les deux vues sont visibles simultanément. `getByText('Tomates')` trouvait deux éléments. Solution : `data-testid="qty-edit-span-{id}"` et `data-testid="qty-input-{id}"` sur les éléments du tableau desktop, utilisés pour cibler précisément la vue desktop dans les tests.
+
+**Alternatives écartées**
+- `overflow-x-scroll` seul : UX dégradée, navigation difficile
+- Composant DS `<sh-stock-item-card>` : props insuffisants (pas de rôles, pas d'inline edit)
+- State local dans `ItemMobileCard` : désynchronisation entre les deux vues
+
+**ADR local** : `docs/adr/ADR-001-items-responsive-dual-view.md`
 
 ---
 

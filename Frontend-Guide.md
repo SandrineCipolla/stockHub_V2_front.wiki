@@ -246,16 +246,43 @@ Elle combine deux hooks :
 - `useStockDetail(stockId)` — chargement des données du stock + items agrégés
 - `useItems(stockId)` — mutations CRUD sur les items (add, update, delete)
 
+### Vue responsive : cards mobile + tableau desktop
+
+Depuis juin 2026, la page utilise un **dual-view CSS** :
+
+- **Mobile (`< md`)** : `ItemMobileCard` — cards empilées avec actions visibles directement (pas de hover requis)
+- **Desktop (`≥ md`)** : tableau HTML paginé — conservé intact
+
+Le switch est purement CSS (`md:hidden` / `hidden md:block`). Les deux vues partagent le même state `editingQuantityId`.
+
+```tsx
+// src/components/items/ItemMobileCard.tsx
+<ItemMobileCard
+  item={item}
+  myRole={myRole}
+  editingQuantityId={editingQuantityId}
+  setEditingQuantityId={setEditingQuantityId}
+  onUpdateQuantity={handleUpdateQuantity}
+  onEdit={setEditingItem}
+  onDelete={handleDeleteItem}
+  onContribute={setContributingItem}
+  ...
+/>
+```
+
+Voir [ADR-011](Architecture-Decision-Records#adr-011--dual-view-responsive-items-mobile-cards--desktop-table) pour les détails et contraintes.
+
 ### Fonctionnalités
 
 | Feature | Détail |
 |---|---|
-| Table paginée | 20 items par page, navigation Précédent/Suivant |
+| Table paginée (desktop) | 20 items par page, navigation Précédent/Suivant |
+| Cards empilées (mobile) | `ItemMobileCard` — un item = une card avec toutes les infos et actions |
 | Filter chips | Tous / Rupture / Critique / Stock bas / OK |
-| Edition inline | Clic sur la quantité → input ; blur/Entrée → `updateItem` ; Escape → annule |
+| Edition inline | Clic/tap sur la quantité → input ; blur/Entrée → `updateItem` ; Escape → annule |
 | ItemFormModal | Modale create (avec quantité initiale) ou edit (sans quantité) |
 | Prédictions IA | Section accordéon repliée par défaut, affiche le count d'alertes |
-| Colonne "Mise à jour" | Date relative de la dernière modif par item (heure si J+0 / Hier / Il y a X j) — masquée sur mobile |
+| Colonne "Mise à jour" | Date relative de la dernière modif par item (heure si J+0 / Hier / Il y a X j) |
 | Bannière lecture seule | Affichée pour le rôle VIEWER — informe qu'il n'a pas les droits de modification |
 | Actions par rôle | VIEWER → lecture seule · VIEWER_CONTRIBUTOR → bouton "Signaler" · OWNER/EDITOR → +/- inline |
 
@@ -272,6 +299,7 @@ Le statut est calculé côté client par `getItemStatus(item)` :
 
 ### Composants
 
+- `src/components/items/ItemMobileCard.tsx` — card mobile pour un item (vue responsive, juin 2026)
 - `src/components/items/ItemFormModal.tsx` — modale create/edit item (label, description, stock minimum, quantité initiale en create)
 - `src/components/stocks/StockFormModal.tsx` — modale create/edit stock (label, description, catégorie)
 
@@ -293,8 +321,8 @@ interface UpdateItemData {
 
 ## Tests
 
-### Métriques (Mars 2026)
-- **546 tests** passent (22 skipped pour E2E futures)
+### Métriques (Juin 2026)
+- **547 tests** passent (22 skipped pour E2E futures)
 - **90-98% coverage** sur les composants
 - Temps d'exécution : ~11 secondes
 
