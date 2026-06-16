@@ -69,7 +69,10 @@ feature branch push → Build + Tests Playwright + Audit conventions
 continuous-integration  → toutes les branches (push + PR)
     ├── tsc --noEmit
     ├── npm run lint
-    └── npm run test:unit (296 tests Jest)
+    └── npm run test:unit (304 tests Jest)
+
+security-audit          → toutes les branches (push + PR)
+    └── npm audit --audit-level=high (bloque si high/critical)
 
 e2e-tests               → workflow_dispatch + cron hebdomadaire (lundi 6h UTC)
     ├── MySQL 8.0 sidecar
@@ -147,8 +150,17 @@ VITE_AZURE_TENANT_ID=...
 |---|---|---|
 | `main` | Code stable, production | ✅ Auto (Vercel / Azure) |
 | `staging` | Validation pre-prod | ✅ Auto (Render) |
-| `feat-issue-XX-description` | Développement | ❌ |
-| `fix-issue-XX-description` | Corrections | ❌ |
+| `feat/XX-description` | Développement | ❌ |
+| `fix/XX-description` | Corrections | ❌ |
+
+---
+
+## Sécurité des dépendances
+
+**Dependabot** est activé sur le repo backend (depuis juin 2026). Il ouvre automatiquement des PRs de sécurité quand une vulnérabilité est détectée dans une dépendance directe ou transitive.
+
+- Alertes et PRs auto : `Settings → Security → Dependabot`
+- Le job `security-audit` dans la CI (`npm audit --audit-level=high`) bloque tout merge si une vulnérabilité high ou critical est présente
 
 ---
 
@@ -156,7 +168,7 @@ VITE_AZURE_TENANT_ID=...
 
 **Frontend** : Release Please automatique génère les releases GitHub et met à jour `CHANGELOG.md` à chaque merge sur main.
 
-**Backend** : Release Please — version actuelle `v2.10.1`
+**Backend** : Release Please — version actuelle `v2.11.0`
 
 **Design System** : Release Please automatique (depuis mars 2026, branche `master`) — version `v1.3.2`
 
