@@ -170,7 +170,7 @@ VITE_AZURE_TENANT_ID=...
 
 **Backend** : Release Please — version actuelle `v2.11.0`
 
-**Design System** : Release Please automatique (depuis mars 2026, branche `master`) — version `v1.3.2`
+**Design System** : Release Please automatique (depuis mars 2026, branche `master`) — version courante consultable dans le [CHANGELOG du DS](https://github.com/SandrineCipolla/stockhub_design_system/blob/master/CHANGELOG.md)
 
 ---
 
