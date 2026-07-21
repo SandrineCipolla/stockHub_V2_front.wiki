@@ -98,7 +98,7 @@ PATCH  /api/v2/stocks/:stockId                               → Modifier un sto
 DELETE /api/v2/stocks/:stockId                               → Supprimer un stock (+ ses items)
 GET    /api/v2/stocks/:stockId/items                         → Items d'un stock
 POST   /api/v2/stocks/:stockId/items                         → Ajouter un item
-PATCH  /api/v2/stocks/:stockId/items/:itemId                 → Modifier un item (label, description, minimumStock, quantity — tous optionnels)
+PATCH  /api/v2/stocks/:stockId/items/:itemId                 → Modifier un item (label, description, minimumStock, quantity, note — tous optionnels)
 DELETE /api/v2/stocks/:stockId/items/:itemId                 → Supprimer un item
 
 # Prédictions & Suggestions IA
@@ -152,7 +152,7 @@ L'authentification utilise le flow **ROPC** Azure B2C — lancer `🔑 Get Token
 ```
 users               → id, email
 stocks              → id, label, description, category, userId
-items               → id, label, description, quantity, minimumStock, expiresAt, updatedAt, stockId
+items               → id, label, description, note, quantity, minimumStock, expiresAt, updatedAt, stockId
 item_history        → id, itemId, oldQuantity, newQuantity, changeType, changedBy, changedAt
 stock_prediction    → id, itemId, daysUntilEmpty, avgDailyConsumption, trend, recommendedRestock,
                        simulatedFallback, generatedAt, aiSuggestions (JSON cache), aiGeneratedAt
@@ -189,7 +189,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 296 tests unitaires (Jest)
+npm run test:unit        # 318 tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture
