@@ -17,6 +17,7 @@ Les ADR documentent les décisions techniques significatives prises pendant le p
 | [ADR-009](#adr-009--vite-comme-build-tool-plutôt-que-create-react-app--webpack) | Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ |
 | [ADR-010](#adr-010--css-moderne--container-queries-et-has) | CSS moderne : Container Queries et :has() | Fév 2026 | ✅ |
 | [ADR-011](#adr-011--dual-view-responsive-items-mobile-cards--desktop-table) | Dual-view responsive items : mobile cards + desktop table | Juin 2026 | ✅ |
+| [ADR-012](#adr-012--playwright-avec-auth-interactive-réelle-plutôt-que-mockée-pour-les-e2e-frontend) | Playwright avec auth interactive réelle (plutôt que mockée) pour les E2E frontend | Juil 2026 | ✅ |
 
 ---
 
@@ -325,6 +326,77 @@ jsdom ne filtre pas le CSS — les deux vues sont visibles simultanément. `getB
 - State local dans `ItemMobileCard` : désynchronisation entre les deux vues
 
 **ADR local** : `docs/adr/ADR-001-items-responsive-dual-view.md`
+
+---
+
+## ADR-012 — Playwright avec auth interactive réelle (plutôt que mockée) pour les E2E frontend
+
+**Date** : Juillet 2026
+**Statut** : ✅ Accepté
+**Issues** : #101, #66
+
+**Contexte**
+Le backend dispose déjà de tests E2E via ROPC (`acquireTokenByUsernamePassword`,
+`@azure/msal-node`, policy `B2C_1_ROPC`) — rapides mais non-interactifs : ils
+testent l'API REST, jamais l'écran de login réellement affiché à
+l'utilisateur. Pour valider le parcours frontend complet (clic "Se
+connecter" → redirection Azure AD B2C → saisie identifiants → retour sur
+l'app → dashboard), il fallait une approche différente.
+
+**Décision**
+Playwright avec authentification **interactive réelle** contre la policy
+`B2C_1_signupsignin` (celle utilisée en production par l'app), et non un
+mock d'auth ou un contournement ROPC côté frontend. Session capturée une
+fois via un projet `setup` puis réutilisée par `storageState` pour les
+tests suivants.
+
+**Raisons**
+- Un mock d'authentification ne valide rien du vrai risque : la policy
+  `signupsignin` aurait pu avoir un MFA/code de vérification bloquant
+  l'automatisation — seul un run réel le confirme ou l'infirme (confirmé
+  absent après un run CI réussi).
+- Réutilise le compte de test déjà provisionné pour le backend
+  (`sandrine.cipolla@gmail.com`) plutôt que d'investir dans un nouveau
+  compte B2C dédié — la création programmatique avait déjà échoué à
+  plusieurs reprises côté backend (voir
+  `stockhub_back/docs/troubleshooting/e2e-azure-ropc-issues.md`).
+
+**Piège découvert en cours de route**
+MSAL est configuré en `cacheLocation: 'sessionStorage'`
+(`src/config/authConfig.ts`). `storageState()` de Playwright ne capture que
+cookies + localStorage, jamais le sessionStorage — sans contournement,
+chaque test réutilisant la session perdait l'auth. Fix : sérialisation
+manuelle du sessionStorage après login (`auth.setup.ts`), réinjection via
+`context.addInitScript()` dans un fixture partagé (`tests/e2e-frontend/fixtures.ts`)
+avant l'exécution du code de l'app. Documenté en détail dans
+`docs/E2E_TESTS_GUIDE.md` du repo Front — piège généralisable à tout projet
+MSAL + Playwright.
+
+**CI** : workflow séparé (`e2e-frontend.yml`), déclenché manuellement ou
+chaque lundi — volontairement **pas** sur chaque push/PR, pour ne pas
+rendre la CI principale dépendante d'un login réseau réel contre Azure B2C
+(latence, flakiness potentielle, credentials réels en jeu).
+
+**Conséquences positives**
+- Couvre un risque que les tests unitaires (mockés) et les tests E2E
+  backend (ROPC) ne peuvent pas couvrir : le vrai parcours de login tel que
+  vécu par l'utilisateur
+- Réutilise l'infrastructure existante (compte de test, secrets GitHub déjà
+  configurés côté backend)
+
+**Conséquences négatives**
+- Dépendance à un compte réel personnel plutôt qu'un compte de test dédié
+  — accepté par défaut faute d'alternative viable (cf. échecs de
+  provisioning programmatique)
+- Tests plus lents et plus fragiles qu'un mock (réseau réel vers
+  `b2clogin.com`) — compensé par l'exécution hors du flux CI principal
+
+**Alternatives non retenues**
+- Mock complet de l'auth (MSAL stubbé) : ne teste jamais le vrai risque
+  (MFA, changement de policy B2C, régression de l'écran de login)
+- ROPC côté frontend comme le backend : non représentatif, ROPC est conçu
+  pour des clients de confiance (API), pas pour simuler un utilisateur
+  cliquant dans une UI
 
 ---
 

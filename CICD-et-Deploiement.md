@@ -30,6 +30,21 @@ Vercel : déploiement automatique
 https://stock-hub-v2-front.vercel.app ✅
 ```
 
+### Workflow E2E Playwright (séparé, pas sur chaque push)
+
+```yaml
+.github/workflows/e2e-frontend.yml
+Déclenchement : workflow_dispatch (manuel) OU cron lundi 6h UTC
+Cible : https://stock-hub-v2-front.vercel.app (app déployée, pas de webServer local)
+Étapes :
+├── npx playwright install --with-deps chromium
+└── npm run test:e2e   # login réel Azure B2C + workflows (voir docs/E2E_TESTS_GUIDE.md)
+Secrets requis : AZURE_TEST_USERNAME, AZURE_TEST_PASSWORD
+```
+
+Volontairement hors du pipeline CI principal — un vrai login réseau contre
+Azure B2C sur chaque PR ajouterait latence et fragilité. Voir [[Architecture-Decision-Records#adr-012]].
+
 ### Git Hooks locaux (Husky)
 
 ```bash

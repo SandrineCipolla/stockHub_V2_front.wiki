@@ -92,6 +92,22 @@ Pages           : 90-97%
 - Pattern : `vi.mock()` global en haut du fichier + `vi.mocked()` dans chaque test pour personnaliser le retour
 - Exemple : `vi.mocked(useStocksModule.useStocks).mockReturnValue(createMockUseStocks({ ... }))`
 
+### Tests E2E (Playwright)
+
+En complément des tests unitaires Vitest ci-dessus, des tests E2E
+Playwright valident le **vrai parcours utilisateur** avec authentification
+Azure AD B2C interactive réelle (pas de mock) — voir [[Architecture-Decision-Records#adr-012]]
+et `docs/E2E_TESTS_GUIDE.md` (repo Front) pour le guide complet.
+
+| Statut | Workflow | Issue |
+|---|---|---|
+| ✅ | Auth interactive + session réutilisable (storageState) | #101 |
+| ✅ | Création + suppression de stock | #66 |
+| ⏳ | Gestion d'items, mise à jour de quantité | #66 |
+
+Exécution : `workflow_dispatch` manuel ou cron hebdomadaire (lundi 6h UTC),
+volontairement hors du pipeline CI principal — voir [[CICD-et-Deploiement]].
+
 ### Accessibilité WCAG 2.1 AA (100% conforme)
 
 - Navigation clavier complète — focus visible sur tous les éléments interactifs
