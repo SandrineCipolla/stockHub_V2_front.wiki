@@ -398,6 +398,23 @@ rendre la CI principale dépendante d'un login réseau réel contre Azure B2C
   pour des clients de confiance (API), pas pour simuler un utilisateur
   cliquant dans une UI
 
+**Bénéfice concret confirmé (24/07/2026)** : le premier test de workflow
+réel (#66, création de stock) a révélé un **incident de production**
+totalement indépendant du test lui-même — `GET`/`POST /api/v2/stocks`
+renvoyaient 500 pour tout le monde à cause de 6 migrations Prisma jamais
+appliquées à la prod (détail :
+`stockhub_back/docs/troubleshooting/prod-migration-drift.md`). Un test E2E
+contre l'app et l'API réelles aurait détecté ce problème dès le premier
+run — un mock complet ne l'aurait jamais vu. Illustration directe de la
+raison d'être de cette décision.
+
+**Piège de sélecteur découvert au passage** : les Web Components Lit
+n'exposent pas forcément leurs props React comme attributs HTML reflétés
+(`sh-stock-card[name="..."]` ne matchait jamais malgré un élément bien
+présent et visible). Préférer `getByRole()` (rôle accessible réel) aux
+sélecteurs CSS d'attribut pour ces composants — voir
+`tests/e2e-frontend/workflows/stock-creation.e2e.test.ts`.
+
 ---
 
 *← [[CICD-et-Deploiement]] · [[Home]] →*
