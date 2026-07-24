@@ -415,6 +415,18 @@ présent et visible). Préférer `getByRole()` (rôle accessible réel) aux
 sélecteurs CSS d'attribut pour ces composants — voir
 `tests/e2e-frontend/workflows/stock-creation.e2e.test.ts`.
 
+**Clôture (24/07/2026)** : les 3 workflows restants de #66 (gestion
+d'items, mise à jour de quantité) ajoutés et validés — **5/5 tests E2E
+verts en CI**. Un second piège de sélecteur trouvé au passage :
+`getByLabel('Nom', { exact: true })` bloquait 30s sur le formulaire
+d'ajout d'item — le `<label>` contient le texte "Nom" + un
+`<span aria-hidden="true">*</span>` pour l'astérisque de champ requis, et
+c'est ce texte brut (avec le `*`) que `getByLabel` matche, pas
+l'accessible name calculée pour le textbox associé (qui exclut bien le
+`*`). Les deux valeurs divergent silencieusement. Fix : sélecteurs par
+`id`, plus robustes que `getByLabel` face à ce genre de marquage
+required-field. Détail : `tests/e2e-frontend/helpers/item-actions.ts`.
+
 ---
 
 *← [[CICD-et-Deploiement]] · [[Home]] →*

@@ -103,7 +103,11 @@ et `docs/E2E_TESTS_GUIDE.md` (repo Front) pour le guide complet.
 |---|---|---|
 | ✅ | Auth interactive + session réutilisable (storageState) | #101 |
 | ✅ | Création + suppression de stock | #66 |
-| ⏳ | Gestion d'items, mise à jour de quantité | #66 |
+| ✅ | Gestion d'items (statut Critique/OK selon quantité vs seuil) | #66 |
+| ✅ | Mise à jour de quantité (boutons +/-) | #66 |
+
+**5/5 tests verts en CI** (~33s), les 4 workflows Must-Have de #66 couverts —
+issue fermée le 24/07/2026.
 
 Exécution : `workflow_dispatch` manuel ou cron hebdomadaire (lundi 6h UTC),
 volontairement hors du pipeline CI principal — voir [[CICD-et-Deploiement]].
