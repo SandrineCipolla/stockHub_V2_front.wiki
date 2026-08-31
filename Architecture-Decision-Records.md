@@ -18,6 +18,15 @@ Les ADR documentent les décisions techniques significatives prises pendant le p
 | [ADR-010](#adr-010--css-moderne--container-queries-et-has) | CSS moderne : Container Queries et :has() | Fév 2026 | ✅ |
 | [ADR-011](#adr-011--dual-view-responsive-items-mobile-cards--desktop-table) | Dual-view responsive items : mobile cards + desktop table | Juin 2026 | ✅ |
 | [ADR-012](#adr-012--playwright-avec-auth-interactive-réelle-plutôt-que-mockée-pour-les-e2e-frontend) | Playwright avec auth interactive réelle (plutôt que mockée) pour les E2E frontend | Juil 2026 | ✅ |
+| [ADR-013](#adr-013-backend--provider-llm--ollama-local-vs-openrouter-cloud) | (Backend) Provider LLM — Ollama local vs OpenRouter cloud | Mars 2026 | ✅ |
+| [ADR-014](#adr-014-backend--prédictions-de-stock--algorithmes-déterministes) | (Backend) Prédictions de stock — algorithmes déterministes | Mars 2026 | ✅ |
+| [ADR-015](#adr-015-backend--openrouter--mistral-comme-provider-llm-pour-laiservice) | (Backend) OpenRouter + Mistral comme provider LLM | Mars 2026 | ✅ |
+| [ADR-016](#adr-016-backend--style-dapi--rest) | (Backend) Style d'API — REST | Avril 2026 | ✅ |
+| [ADR-017](#adr-017-backend--framework-http--express) | (Backend) Framework HTTP — Express | Avril 2026 | ✅ |
+| [ADR-018](#adr-018-backend--stratégie-de-branches--github-flow) | (Backend) Stratégie de branches — GitHub Flow | Avril 2026 | ✅ |
+| [ADR-019](#adr-019-backend--middleware-dautorisation-http-en-couches-classiques-exception-hexagonale) | (Backend) Middleware d'autorisation HTTP en couches classiques | Août 2026 | ✅ |
+
+> Les ADR marquées **(Backend)** sont détaillées dans `stockhub_back/docs/adr/` ; seul un résumé avec lien vers la référence complète figure ici.
 
 ---
 
@@ -475,6 +484,26 @@ StockHub doit prédire quand un stock va s'épuiser et recommander des réassort
 **Stratégie de cache**
 `GET /prediction` retourne la dernière prédiction sauvegardée si elle existe. Un cron job quotidien (ticket #135) assurera la fraîcheur des données.
 
+
+---
+
+## ADR-015 (Backend) — OpenRouter + Mistral comme provider LLM pour l'AIService
+
+**Date** : Mars 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-015 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-015-openrouter-mistral-ai-service.md)
+
+**Contexte**
+Le module IA de StockHub V2 requiert un LLM pour transformer les prédictions déterministes (`daysUntilEmpty`, `trend`, `avgDailyConsumption`) en suggestions textuelles lisibles, avec un budget limité, pas de données personnelles envoyées à un tiers, et un fonctionnement garanti même sans clé API configurée.
+
+**Décision**
+**OpenRouter** comme gateway provider-agnostic, avec **Mistral Small 3.1** comme modèle par défaut, via `fetch` natif (Node 18+). Suggestions mises en cache 24h dans `stock_predictions` (`aiSuggestions`, `aiGeneratedAt`).
+
+**Raisons clés**
+- OpenRouter permet de changer de modèle via une simple variable d'environnement (`AI_MODEL`), sans modifier le code
+- `fetch` natif : zéro dépendance externe supplémentaire
+- Cache DB (MySQL déjà en place) plutôt que Redis : le coût réel à éviter est l'appel LLM (~500ms + tokens), pas la lecture DB (~5-20ms)
+- Fallback déterministe automatique : l'app reste 100% fonctionnelle sans clé OpenRouter
 
 ---
 
