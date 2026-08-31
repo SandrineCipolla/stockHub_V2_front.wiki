@@ -536,3 +536,27 @@ Choix de la stratégie de branches Git pour StockHub, développé en solo avec C
 - Pas de versions parallèles en production — les branches `develop` et `hotfix/*` de GitFlow n'ont pas de raison d'être
 - GitFlow est conçu pour des équipes à releases planifiées, pas pour du déploiement continu solo
 - Trunk-Based Development écarté : requiert des feature flags et des pipelines très rapides, incompatibles avec les hooks pre-push existants
+
+---
+
+## ADR-019 (Backend) — Middleware d'autorisation HTTP en couches classiques (exception hexagonale)
+
+**Date** : Août 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-019 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-019-authorize-middleware-couches-classiques.md)
+
+**Contexte**
+Un audit de l'architecture backend a confirmé que le domaine métier (stock-management, prediction, user, authorization/collaboration, ai) suit une véritable architecture hexagonale : les ports (`IStockCommandRepository`, `ICollaboratorRepository`, `IAIService`, etc.) sont définis dans `domain/`, les adaptateurs Prisma/HTTP dans `infrastructure/`, avec injection de dépendance depuis la composition root des routes. `src/authorization/authorizeMiddleware.ts` et son `AuthorizationRepository` font exception : ils importent `PrismaClient` directement, sans port ni interface, et vivent hors de la séparation `domain/`/`infrastructure/` du reste du projet.
+
+**Décision**
+**Accepter cette exception** : le middleware d'autorisation HTTP (cross-cutting concern Express) reste en couches classiques (middleware → repository → Prisma direct) plutôt que d'être converti en port/adapter hexagonal.
+
+**Raisons clés**
+- Middleware Express générique, pas un cas d'usage métier CQRS — la frontière domain/infrastructure y est intrinsèquement moins nette
+- Risque limité : requêtes déjà isolées dans une classe dédiée, testable par injection du `PrismaClient`
+- Rapport effort/valeur insuffisant pour prioriser cette conversion avant la soutenance RNCP (mars 2027)
+
+**Conversion hexagonale évaluée mais non retenue pour l'instant**
+Faisabilité confirmée, effort faible (quelques heures, aucune migration DB) : définir un port `IAuthorizationRepository` côté domaine, déplacer `AuthorizationRepository` vers `infrastructure/authorization/`, et injecter via la composition root — en suivant le pattern déjà utilisé pour `ICollaboratorRepository`/`PrismaCollaboratorRepository`. Documentée comme piste d'amélioration technique plutôt qu'exécutée immédiatement.
+
+**Effet de bord identifié au passage** : les trois middlewares (`authorizeStockRead`, `authorizeStockWrite`, `authorizeStockContribute`) créent chacun leur propre `new PrismaClient()` au chargement du module, faute de composition root — corrigé automatiquement par la conversion proposée ci-dessus si elle est réalisée.
