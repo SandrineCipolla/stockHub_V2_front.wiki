@@ -27,6 +27,7 @@ Le texte complet de chaque ADR vit dans le repo concerné (versionné avec le co
 | [ADR-017](#adr-017-backend--framework-http--express) | (Backend) Framework HTTP — Express | Avril 2026 | ✅ |
 | [ADR-018](#adr-018-backend--stratégie-de-branches--github-flow) | (Backend) Stratégie de branches — GitHub Flow | Avril 2026 | ✅ |
 | [ADR-019](#adr-019-backend--middleware-dautorisation-http-en-couches-classiques-exception-hexagonale) | (Backend) Middleware d'autorisation HTTP en couches classiques | Août 2026 | ✅ |
+| [ADR-020](#adr-020-front--fetch-natif-plutôt-quun-client-http-dédié-axios--ky) | (Front) fetch natif plutôt qu'un client HTTP dédié (Axios / ky) | Sept 2026 | ✅ |
 
 > Les ADR marquées **(Backend)** sont détaillées dans `stockhub_back/docs/adr/` ; les ADR marquées **(Front)** dans `stockHub_V2_front/docs/adr/`. Seul un résumé avec lien vers la référence complète figure ici.
 
@@ -394,3 +395,24 @@ Un audit de l'architecture backend a confirmé que le domaine métier (stock-man
 Faisabilité confirmée, effort faible (quelques heures, aucune migration DB) : définir un port `IAuthorizationRepository` côté domaine, déplacer `AuthorizationRepository` vers `infrastructure/authorization/`, et injecter via la composition root — en suivant le pattern déjà utilisé pour `ICollaboratorRepository`/`PrismaCollaboratorRepository`. Documentée comme piste d'amélioration technique plutôt qu'exécutée immédiatement.
 
 **Effet de bord identifié au passage** : les trois middlewares (`authorizeStockRead`, `authorizeStockWrite`, `authorizeStockContribute`) créent chacun leur propre `new PrismaClient()` au chargement du module, faute de composition root — corrigé automatiquement par la conversion proposée ci-dessus si elle est réalisée.
+
+---
+
+## ADR-020 (Front) — fetch natif plutôt qu'un client HTTP dédié (Axios / ky)
+
+**Date** : Septembre 2026
+**Statut** : ✅ Accepté
+**Référence complète** : [ADR-020 dans le repo frontend](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-020-fetch-natif-plutot-quaxios.md)
+
+**Contexte**
+Le frontend appelle l'API StockHub depuis plusieurs points du code via `fetch()` natif. Aucune dépendance HTTP (`axios`, `ky`...) n'est installée, aucun wrapper centralisé n'existe, et ce choix n'avait jamais été documenté.
+
+**Décision**
+Continuer avec **`fetch` natif**. Ne pas introduire Axios ni un wrapper dédié tant que le besoin réel (intercepteurs, retry automatique) ne s'en fait pas sentir.
+
+**Raisons clés**
+- Aucune fonctionnalité avancée non couverte par `fetch` observée dans le code actuel
+- Zéro dépendance supplémentaire à auditer pour un projet solo
+- Cohérent avec le choix backend REST simple (ADR-016)
+
+**Conséquence négative assumée** : gestion JSON/erreurs dupliquée dans chaque call site (5 aujourd'hui), pas d'intercepteur centralisé pour un futur refresh token — seuil de réexamen documenté dans l'ADR complet.
