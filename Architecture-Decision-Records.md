@@ -28,6 +28,7 @@ Le texte complet de chaque ADR vit dans le repo concerné (versionné avec le co
 | [ADR-018](#adr-018-backend--stratégie-de-branches--github-flow) | (Backend) Stratégie de branches — GitHub Flow | Avril 2026 | ✅ |
 | [ADR-019](#adr-019-backend--middleware-dautorisation-http-en-couches-classiques-exception-hexagonale) | (Backend) Middleware d'autorisation HTTP en couches classiques | Août 2026 | ✅ |
 | [ADR-020](#adr-020-front--fetch-natif-plutôt-quun-client-http-dédié-axios--ky) | (Front) fetch natif plutôt qu'un client HTTP dédié (Axios / ky) | Sept 2026 | ✅ |
+| [ADR-021](#adr-021-backend--conversion-hexagonale-du-middleware-dautorisation-alternative-à-adr-019) | (Backend) Conversion hexagonale du middleware d'autorisation (alternative à ADR-019) | Sept 2026 | 📝 |
 
 > Les ADR marquées **(Backend)** sont détaillées dans `stockhub_back/docs/adr/` ; les ADR marquées **(Front)** dans `stockHub_V2_front/docs/adr/`. Seul un résumé avec lien vers la référence complète figure ici.
 
@@ -416,3 +417,23 @@ Continuer avec **`fetch` natif**. Ne pas introduire Axios ni un wrapper dédié 
 - Cohérent avec le choix backend REST simple (ADR-016)
 
 **Conséquence négative assumée** : gestion JSON/erreurs dupliquée dans chaque call site (5 aujourd'hui), pas d'intercepteur centralisé pour un futur refresh token — seuil de réexamen documenté dans l'ADR complet.
+
+---
+
+## ADR-021 (Backend) — Conversion hexagonale du middleware d'autorisation (alternative à ADR-019)
+
+**Date** : Septembre 2026
+**Statut** : 📝 Proposé (pas encore accepté)
+**Référence complète** : [ADR-021 dans le repo backend](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-021-conversion-hexagonale-authorize-middleware.md)
+
+**Contexte**
+[ADR-019](#adr-019-backend--middleware-dautorisation-http-en-couches-classiques-exception-hexagonale) accepte que le middleware d'autorisation reste en couches classiques (exception à l'architecture hexagonale du reste du domaine), tout en notant la conversion comme faisable à faible effort. Cet ADR instruit formellement cette alternative, comme le demande l'atelier "justifier ses propres choix techniques" (étape 6 : proposer une alternative à un choix existant).
+
+**Décision proposée**
+Définir un port `IAuthorizationRepository` côté domaine, déplacer l'implémentation Prisma vers `infrastructure/authorization/`, injecter via la composition root — en reprenant le pattern déjà utilisé pour `ICollaboratorRepository`.
+
+**Migration décomposée**
+Aucune conversion de données (pas de schéma modifié) ; adaptation du code estimée à ~2-3h ; tests à adapter ~1h ; aucun impact déploiement ; retour arrière trivial.
+
+**Conditions d'abandon**
+Si un essai chronométré dépasse largement l'estimation, ou si la conversion introduit une régression sur l'autorisation (risque sécurité prioritaire sur la cohérence architecturale).
