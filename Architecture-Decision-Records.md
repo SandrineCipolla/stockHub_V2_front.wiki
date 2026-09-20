@@ -1,36 +1,35 @@
-# 📋 Architecture Decision Records — StockHub V2
+# 📋 Architecture Decision Records — StockHub V2 (Matrice Tri-Repos)
 
-Les ADR documentent les décisions techniques significatives prises pendant le projet, leur contexte et les alternatives considérées. Ce journal est précieux pour la certification RNCP (Bloc 2 — Solutions techniques).
+Les ADR documentent les décisions techniques significatives prises sur les trois dépôts du projet (`stockhub_back`, `stockHub_V2_front`, `stockhub_design_system`), leur contexte et les alternatives considérées.
 
-Le texte complet de chaque ADR vit dans le repo concerné (versionné avec le code, relu en PR). Cette page reste le point d'entrée unique pour parcourir **toutes** les décisions, front et back, mais n'en garde qu'un résumé + lien vers la référence complète.
+> ℹ️ **Convention de numérotation** : Chaque repository conserve sa **numérotation locale propre** dans son sous-dossier `docs/adr/`. Le tableau ci-dessous constitue la **table de correspondance explicite** entre les trois séquences (Front ↔ Back ↔ DS).
 
-## Index
+## 🗺️ Matrice de correspondance Tri-Repos
 
-| # | Décision | Date | Statut |
-|---|---|---|---|
-| [ADR-001](#adr-001-front--séparation-du-design-system-en-repository-indépendant) | (Front) Séparation du Design System en repository indépendant | Oct 2025 | ✅ |
-| [ADR-002](#adr-002-front--web-components-lit-plutôt-que-composants-react-purs) | (Front) Web Components Lit plutôt que composants React purs | Oct 2025 | ✅ |
-| [ADR-003](#adr-003--architecture-ddd--cqrs-pour-le-backend) | Architecture DDD + CQRS pour le backend | Automne 2025 | ✅ |
-| [ADR-004](#adr-004-front--types-typescript-centralisés-dans-srctypes) | (Front) Types TypeScript centralisés dans src/types/ | Oct 2025 | ✅ |
-| [ADR-005](#adr-005-front--fixtures-de-test-centralisées-dans-testfixtures) | (Front) Fixtures de test centralisées dans test/fixtures/ | Oct 2025 | ✅ |
-| [ADR-006](#adr-006-front--déploiement-frontend-sur-vercel-plutôt-quazure-static-web-apps) | (Front) Déploiement frontend sur Vercel plutôt qu'Azure Static Web Apps | Automne 2025 | ✅ |
-| [ADR-007](#adr-007-front--coexistence-api-v1-et-v2) | (Front) Coexistence API V1 et V2 | Automne 2025 | ✅ |
-| [ADR-008](#adr-008-front--choix-du-framework-frontend--react-19) | (Front) Choix du framework frontend : React 19 | Avr 2025 | ✅ |
-| [ADR-009](#adr-009-front--vite-comme-build-tool-plutôt-que-create-react-app--webpack) | (Front) Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ |
-| [ADR-010](#adr-010-front--css-moderne--container-queries-et-has) | (Front) CSS moderne : Container Queries et :has() | Fév 2026 | ✅ |
-| [ADR-011](#adr-011-front--dual-view-responsive-items-mobile-cards--desktop-table) | (Front) Dual-view responsive items : mobile cards + desktop table | Juin 2026 | ✅ |
-| [ADR-012](#adr-012-front--playwright-avec-auth-interactive-réelle-plutôt-que-mockée-pour-les-e2e-frontend) | (Front) Playwright avec auth interactive réelle (plutôt que mockée) pour les E2E frontend | Juil 2026 | ✅ |
-| [ADR-013](#adr-013-backend--provider-llm--ollama-local-vs-openrouter-cloud) | (Backend) Provider LLM — Ollama local vs OpenRouter cloud | Mars 2026 | ✅ |
-| [ADR-014](#adr-014-backend--prédictions-de-stock--algorithmes-déterministes) | (Backend) Prédictions de stock — algorithmes déterministes | Mars 2026 | ✅ |
-| [ADR-015](#adr-015-backend--openrouter--mistral-comme-provider-llm-pour-laiservice) | (Backend) OpenRouter + Mistral comme provider LLM | Mars 2026 | ✅ |
-| [ADR-016](#adr-016-backend--style-dapi--rest) | (Backend) Style d'API — REST | Avril 2026 | ✅ |
-| [ADR-017](#adr-017-backend--framework-http--express) | (Backend) Framework HTTP — Express | Avril 2026 | ✅ |
-| [ADR-018](#adr-018-backend--stratégie-de-branches--github-flow) | (Backend) Stratégie de branches — GitHub Flow | Avril 2026 | ✅ |
-| [ADR-019](#adr-019-backend--middleware-dautorisation-http-en-couches-classiques-exception-hexagonale) | (Backend) Middleware d'autorisation HTTP en couches classiques | Août 2026 | ✅ |
-| [ADR-020](#adr-020-front--fetch-natif-plutôt-quun-client-http-dédié-axios--ky) | (Front) fetch natif plutôt qu'un client HTTP dédié (Axios / ky) | Sept 2026 | ✅ |
-| [ADR-021](#adr-021-backend--conversion-hexagonale-du-middleware-dautorisation-alternative-à-adr-019) | (Backend) Conversion hexagonale du middleware d'autorisation (alternative à ADR-019) | Sept 2026 | 📝 |
+### 🖥️ Frontend (`stockHub_V2_front`)
 
-> Les ADR marquées **(Backend)** sont détaillées dans `stockhub_back/docs/adr/` ; les ADR marquées **(Front)** dans `stockHub_V2_front/docs/adr/`. Seul un résumé avec lien vers la référence complète figure ici.
+| ADR Local | Titre | Date | Statut | Source de Vérité |
+|---|---|---|---|---|
+| **ADR-001** | Séparation du Design System en repository indépendant | Oct 2025 | ✅ Accepté | [`docs/adr/ADR-001-separation-design-system.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-001-separation-design-system.md) |
+| **ADR-002** | Web Components Lit plutôt que composants React purs | Oct 2025 | ✅ Accepté | [`docs/adr/ADR-002-web-components-lit.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-002-web-components-lit.md) |
+| **ADR-004** | Types TypeScript centralisés dans `src/types/` | Oct 2025 | ✅ Accepté | [`docs/adr/ADR-004-types-centralises.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-004-types-centralises.md) |
+| **ADR-005** | Fixtures de test centralisées dans `test/fixtures/` | Oct 2025 | ✅ Accepté | [`docs/adr/ADR-005-fixtures-centralisees.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-005-fixtures-centralisees.md) |
+| **ADR-006** | Déploiement frontend sur Vercel plutôt qu'Azure Static Web Apps | Automne 2025 | ✅ Accepté | [`docs/adr/ADR-006-deploiement-vercel.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-006-deploiement-vercel.md) |
+| **ADR-007** | Coexistence API V1 et V2 | Automne 2025 | ✅ Accepté | [`docs/adr/ADR-007-coexistence-api-v1-v2.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-007-coexistence-api-v1-v2.md) |
+| **ADR-008** | Choix du framework frontend : React 19 | Avr 2025 | ✅ Accepté | [`docs/adr/ADR-008-react-19.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-008-react-19.md) |
+| **ADR-009** | Vite comme build tool plutôt que Create React App / Webpack | Avr 2025 | ✅ Accepté | [`docs/adr/ADR-009-vite-build-tool.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-009-vite-build-tool.md) |
+| **ADR-010** | CSS moderne : Container Queries et `:has()` | Fév 2026 | ✅ Accepté | [`docs/adr/ADR-010-css-moderne-container-has.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-010-css-moderne-container-has.md) |
+| **ADR-011** | Dual-view responsive items : mobile cards + desktop table | Juin 2026 | ✅ Accepté | [`docs/adr/ADR-011-items-responsive-dual-view.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-011-items-responsive-dual-view.md) |
+| **ADR-012** | Playwright avec auth interactive réelle pour les E2E frontend | Juil 2026 | ✅ Accepté | [`docs/adr/ADR-012-playwright-auth-reelle.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-012-playwright-auth-reelle.md) |
+| **ADR-020** | `fetch` natif plutôt qu'un client HTTP dédié (Axios / ky) | Sept 2026 | ✅ Accepté | [`docs/adr/ADR-020-fetch-natif-plutot-quaxios.md`](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-020-fetch-natif-plutot-quaxios.md) |
+
+### ⚙️ Backend (`stockhub_back`)
+
+| ADR Local | Titre | Date | Statut | Source de Vérité |
+|---|---|---|---|---|
+| **ADR-001** à **ADR-018** | DDD/CQRS, Prisma ORM, B2C, REST, Express, GitHub Flow... | 2025-2026 | ✅ Accepté | [`stockhub_back/docs/adr/`](https://github.com/SandrineCipolla/stockhub_back/tree/main/docs/adr) |
+| **ADR-019** | Middleware d'autorisation HTTP en couches classiques | Août 2026 | ✅ Accepté | [`stockhub_back/docs/adr/ADR-019-authorize-middleware-couches-classiques.md`](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-019-authorize-middleware-couches-classiques.md) |
+| **ADR-020** | Conversion hexagonale du middleware d'autorisation (alternative) | Sept 2026 | 📝 Proposé | [`stockhub_back/docs/adr/ADR-020-conversion-hexagonale-authorize-middleware.md`](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-020-conversion-hexagonale-authorize-middleware.md) |
 
 ---
 
