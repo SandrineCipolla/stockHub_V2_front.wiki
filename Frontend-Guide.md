@@ -270,7 +270,7 @@ Le switch est purement CSS (`md:hidden` / `hidden md:block`). Les deux vues part
 />
 ```
 
-Voir [ADR-011](Architecture-Decision-Records#adr-011--dual-view-responsive-items-mobile-cards--desktop-table) pour les détails et contraintes.
+Voir [ADR-010](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-010-items-responsive-dual-view.md) pour les détails et contraintes.
 
 ### Fonctionnalités
 

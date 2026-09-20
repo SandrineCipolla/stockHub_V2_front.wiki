@@ -96,7 +96,7 @@ Pages           : 90-97%
 
 En complément des tests unitaires Vitest ci-dessus, des tests E2E
 Playwright valident le **vrai parcours utilisateur** avec authentification
-Azure AD B2C interactive réelle (pas de mock) — voir [[Architecture-Decision-Records#adr-012]]
+Azure AD B2C interactive réelle (pas de mock) — voir [ADR-011](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-011-playwright-auth-reelle.md)
 et `docs/E2E_TESTS_GUIDE.md` (repo Front) pour le guide complet.
 
 | Statut | Workflow | Issue |

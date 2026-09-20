@@ -43,7 +43,7 @@ Secrets requis : AZURE_TEST_USERNAME, AZURE_TEST_PASSWORD
 ```
 
 Volontairement hors du pipeline CI principal — un vrai login réseau contre
-Azure B2C sur chaque PR ajouterait latence et fragilité. Voir [[Architecture-Decision-Records#adr-012]].
+Azure B2C sur chaque PR ajouterait latence et fragilité. Voir [ADR-011](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-011-playwright-auth-reelle.md).
 
 ### Git Hooks locaux (Husky)
 
