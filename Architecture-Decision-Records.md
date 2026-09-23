@@ -60,6 +60,39 @@ Index du repo : [`docs/adr/INDEX.md`](https://github.com/SandrineCipolla/stockhu
 
 Ce repo n'a pas d'ADR à ce jour. Les décisions qui le concernent sont documentées côté front : [ADR-001](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-001-separation-design-system.md) pour la séparation en repo indépendant, [ADR-002](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-002-web-components-lit.md) pour le choix de Lit.
 
+## Veille technologique
+
+*(RNCP7 EADL — compétence Ce2.3.1 : sources de veille identifiées et pratiquées)*
+
+La veille de ce projet est portée par un outil dédié, [`veille-widget`](https://github.com/SandrineCipolla/veille-widget) — pipeline automatisé (Tavily → LLM → wiki), pas seulement une pratique manuelle. Son détail vit dans son propre wiki ; cette section résume ce qui concerne StockHub.
+
+### Sources et fréquence
+
+| Source                                                     | Fréquence                                           | Usage                                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [`veille-widget`](https://github.com/SandrineCipolla/veille-widget) (Tavily, 9 topics EN/FR) | Digest quotidien (lun-jeu, 8h) + récap hebdo (vendredi, 8h), cron | Stack TS/React/Node, architecture, sécurité/CVE, DevOps, IA/LLM, réglementation FR (CERT-FR, CNIL) |
+| [daily.dev](https://daily.dev)                              | Consultation manuelle, flux perso                     | Veille frontend/écosystème JS au fil de l'eau                                                      |
+| GitHub Dependabot (3 repos StockHub)                       | Continu                                               | Alertes dépendances/CVE, action directe (merge PR)                                                |
+
+Digests archivés et datés sur le wiki [`sandrine-veille-techno`](https://github.com/SandrineCipolla/sandrine-veille-techno/wiki).
+
+### Impact concret sur les choix techniques
+
+- **Provider LLM** ([ADR-013](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-013-llm-provider-local-vs-cloud.md), [ADR-015](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-015-openrouter-mistral-ai-service.md)) et **prédictions de stock** ([ADR-014](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-014-stock-prediction-deterministic.md)) — décisions dans le domaine suivi par le topic "IA & LLM en production".
+- **Authentification** — la veille a détecté la fin de vie annoncée d'Azure AD B2C (fermé aux nouveaux clients depuis mai 2025). Un benchmark argumenté (Azure AD B2C vs Auth0 vs Clerk) en a découlé, recommandant Clerk — migration non engagée (support garanti jusqu'à mai 2030) mais tracée, prête à devenir une ADR si la bascule est décidée.
+- **Rendu web** — confirmé plutôt que remis en cause, voir ci-dessous.
+
+### Tendances suivies
+
+Signals, React Server Components, edge rendering, islands architecture — confrontés à l'existant plutôt qu'adoptés par défaut :
+
+- **Server components / edge rendering** : [ADR-007](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-007-react-19.md) écarte déjà explicitement le rendu serveur — StockHub est une SPA entièrement authentifiée, sans page publique à indexer. La veille confirme ce choix plutôt qu'elle ne le questionne.
+- **Signals** : pas de décision prise, à surveiller si un besoin de state manager global apparaît (l'atelier de septembre 2026 note l'absence actuelle de Redux/Zustand, sans trancher si React 19 + hooks suffiront durablement).
+
+### Organisation
+
+Cycle capter → filtrer → qualifier → capitaliser → diffuser, outillé de bout en bout. Contexte solo actuellement. Le pipeline lui-même a connu une panne de deux semaines en septembre 2026, [diagnostiquée et corrigée](https://github.com/SandrineCipolla/veille-widget/blob/main/docs/troubleshooting/openrouter-modeles-retires.md) — preuve que la veille est activement maintenue, pas seulement consommée.
+
 ## Ajouter une ADR
 
 1. Créer le fichier dans le `docs/adr/` du repo concerné, à partir de son `TEMPLATE.md`
