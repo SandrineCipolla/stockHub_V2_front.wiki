@@ -145,9 +145,25 @@ Tous les composants utilisent le préfixe `sh-` et sont consommables en React ou
 ## Diagrammes (C4 + UML)
 
 > Ajoutés le 24/09/2026, modélisés à partir du code réel (`prisma/schema.prisma`,
-> `src/domain/`, `src/api/controllers/StockSuggestionsController.ts`) — pas
+> `src/domain/`, `src/api/controllers/StockSuggestionsController.ts`,
+> `src/pages/StockDetailPage.tsx`, `src/utils/aiPredictions.ts`) — pas
 > inventés. Notation [C4](https://mermaid.js.org/syntax/c4.html) pour le
 > contexte et les conteneurs, UML classique pour les classes et la séquence.
+>
+> **Documentation vivante, pas un instantané figé** : ces diagrammes sont
+> corrects au 24/09/2026, pas garantis à vie. Un diagramme n'exécute pas le
+> code, il peut donc diverger sans erreur ni warning. Revérifier ce bloc si :
+> - `prisma/schema.prisma` gagne, perd ou modifie un modèle (diagramme de classes)
+> - `StockSuggestionsController.ts` change sa logique de cache ou d'appel LLM (séquence)
+> - un nouveau domaine apparaît dans `src/domain/` ou `src/infrastructure/` (composants)
+> - le découpage entre containers change (nouveau service, changement d'hébergeur)
+>
+> Pas de vérification automatique aujourd'hui : contrairement aux liens
+> Markdown (`npm run check:docs` dans `stockHub_V2_front`), rien ne fait
+> échouer une CI si ces diagrammes divergent du code, y compris parce qu'ils
+> vivent dans ce wiki et non dans un repo avec pipeline. À la prochaine
+> session qui touche ces fichiers, revérifier ce bloc plutôt que de
+> supposer qu'il est toujours exact.
 
 ### Contexte système (C4 niveau 1)
 
@@ -222,7 +238,13 @@ C4Component
 
 ### Classes — domaine métier
 
-D'après `prisma/schema.prisma` (`stockhub_back`) :
+D'après `prisma/schema.prisma` (`stockhub_back`), vérifié le 24/09/2026.
+Champs principaux uniquement (pas les clés étrangères ni les timestamps
+techniques), et relations principales uniquement : `User` a deux autres
+relations vers `ItemContribution` (`submittedContributions`,
+`reviewedContributions`, non représentées ici pour rester lisible). Pour
+la liste exhaustive, `prisma/schema.prisma` reste la seule source de
+vérité, ce diagramme n'en est qu'une vue.
 
 ```mermaid
 classDiagram
@@ -260,10 +282,12 @@ classDiagram
     +Json aiSuggestions
   }
   class StockCollaborator {
+    +int id
     +StockRole role
     +DateTime grantedAt
   }
   class ItemContribution {
+    +int id
     +int suggestedQuantity
     +ContributionStatus status
   }
@@ -272,6 +296,7 @@ classDiagram
     +string name
   }
   class FamilyMember {
+    +int id
     +FamilyRole role
   }
 
@@ -289,12 +314,18 @@ classDiagram
 
 ### Séquence — suggestions IA d'un stock
 
-D'après `StockSuggestionsController.getStockSuggestions` (`stockhub_back`) :
+D'après `StockSuggestionsController.getStockSuggestions` (`stockhub_back`) et
+`StockDetailPage.tsx` (`stockHub_V2_front`), vérifié le 24/09/2026.
+
+**Deux mécanismes de suggestions coexistent côté front, à ne pas confondre :**
+- **`StockDetailPage`** (diagrammée ci-dessous) appelle réellement `PredictionsAPI.getStockSuggestions()`, donc ce flux backend complet (cache, calcul déterministe, appel LLM). C'est la seule des deux à afficher le badge "IA" (source `llm`).
+- **Le widget du Dashboard** (`allAISuggestions`, top 5) et le badge de comptage sur chaque carte stock utilisent `generateAISuggestions()`, une fonction locale (`src/utils/aiPredictions.ts`) qui calcule des suggestions côté client à partir des données déjà chargées, sans appeler ce endpoint. Elle force `source: 'deterministic'`, donc `AIAlertBannerWrapper` y affiche le badge "Calcul", pas "IA" — l'UI ne prétend pas à tort que c'est du LLM.
+- Le hook `src/hooks/useSuggestions.ts` existe et a ses propres tests, mais n'est importé nulle part dans l'app (seulement dans `useSuggestions.test.ts`) : code mort, à nettoyer ou à brancher si un futur écran en a besoin.
 
 ```mermaid
 sequenceDiagram
   actor U as Utilisateur
-  participant F as Frontend (useSuggestions)
+  participant F as Frontend (StockDetailPage)
   participant C as StockSuggestionsController
   participant US as UserService
   participant VR as VisualizationRepository
