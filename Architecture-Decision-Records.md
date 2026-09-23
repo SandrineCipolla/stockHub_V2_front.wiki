@@ -55,6 +55,7 @@ Index du repo : [`docs/adr/INDEX.md`](https://github.com/SandrineCipolla/stockhu
 | [ADR-018](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-018-github-flow.md)                 | Stratégie de branches GitHub Flow                                         | 2026-04-08 | Accepté |
 | [ADR-019](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-019-authorize-middleware-couches-classiques.md) | Middleware d'autorisation en couches classiques, exception hexagonale     | 2026-08-31 | Accepté |
 | [ADR-020](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-020-conversion-hexagonale-authorize-middleware.md) | Conversion hexagonale du middleware d'autorisation, alternative à ADR-019 | 2026-09-09 | Proposé |
+| [ADR-021](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-021-reevaluation-provider-auth.md) | Réévaluation du provider d'authentification, Azure AD B2C vs Auth0 vs Clerk, alternative à ADR-003 | 2026-09-24 | Proposé |
 
 ## Design System (`stockhub_design_system`)
 
@@ -79,7 +80,7 @@ Digests archivés et datés sur le wiki [`sandrine-veille-techno`](https://githu
 ### Impact concret sur les choix techniques
 
 - **Provider LLM** ([ADR-013](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-013-llm-provider-local-vs-cloud.md), [ADR-015](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-015-openrouter-mistral-ai-service.md)) et **prédictions de stock** ([ADR-014](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-014-stock-prediction-deterministic.md)) — décisions dans le domaine suivi par le topic "IA & LLM en production".
-- **Authentification** — la veille a détecté la fin de vie annoncée d'Azure AD B2C (fermé aux nouveaux clients depuis mai 2025). Un benchmark argumenté (Azure AD B2C vs Auth0 vs Clerk) en a découlé, recommandant Clerk — migration non engagée (support garanti jusqu'à mai 2030) mais tracée, prête à devenir une ADR si la bascule est décidée.
+- **Authentification** — la veille a détecté la fin de vie annoncée d'Azure AD B2C (fermé aux nouveaux clients depuis mai 2025). Benchmark formalisé dans [ADR-021](https://github.com/SandrineCipolla/stockhub_back/blob/main/docs/adr/ADR-021-reevaluation-provider-auth.md), statut Proposé, recommandant Clerk — migration non engagée (support garanti jusqu'à mai 2030).
 - **Rendu web** — confirmé plutôt que remis en cause, voir ci-dessous.
 
 ### Tendances suivies
