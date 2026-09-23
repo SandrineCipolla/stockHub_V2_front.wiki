@@ -62,7 +62,7 @@ Ce repo n'a pas d'ADR à ce jour. Les décisions qui le concernent sont document
 
 ## Veille technologique
 
-*(RNCP7 EADL — compétence Ce2.3.1 : sources de veille identifiées et pratiquées)*
+*(RNCP7 EADL — compétence C1.2 "Concevoir un système de veille technologique", Bloc 1 : sources de veille identifiées et pratiquées)*
 
 La veille de ce projet est portée par un outil dédié, [`veille-widget`](https://github.com/SandrineCipolla/veille-widget) — pipeline automatisé (Tavily → LLM → wiki), pas seulement une pratique manuelle. Son détail vit dans son propre wiki ; cette section résume ce qui concerne StockHub.
 
