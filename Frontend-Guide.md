@@ -321,10 +321,8 @@ interface UpdateItemData {
 
 ## Tests
 
-### Métriques (Juin 2026)
-- **547 tests** passent (22 skipped pour E2E futures)
-- **90-98% coverage** sur les composants
-- Temps d'exécution : ~11 secondes
+### Métriques & Qualité
+Les métriques de couverture, nombre de tests et résultats d'exécution sont mis à jour dynamiquement à chaque push sur la CI. Voir les badges sur [README.md](https://github.com/SandrineCipolla/stockHub_V2_front#readme).
 
 ### Architecture des tests
 
@@ -362,7 +360,7 @@ describe('StockCard', () => {
 ### Git Hooks (Husky)
 
 **Pre-commit (~10s)** : Prettier + ESLint sur fichiers modifiés + TypeScript  
-**Pre-push (~20s)** : 464 tests + Knip (code mort) + Build
+**Pre-push (~20s)** : Vitest + Knip (code mort) + Build
 
 ---
 
@@ -623,7 +621,7 @@ function StockCard({ stock }) {
 }
 ```
 
-Les wrappers React pour Web Components sont testés séparément (234 tests dédiés).
+Les wrappers React pour Web Components sont testés séparément (dédiés).
 
 ---
 

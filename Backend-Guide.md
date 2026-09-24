@@ -189,7 +189,7 @@ npm run db:seed             # Peupler la base (bloqué si NODE_ENV=production)
 ## Tests
 
 ```bash
-npm run test:unit        # 318 tests unitaires (Jest)
+npm run test:unit        # Tests unitaires (Jest)
 npm run test:integration # Tests d'intégration (TestContainers MySQL)
 npm run test:e2e         # Tests E2E (Playwright + Azure B2C ROPC)
 npm run test:coverage    # Rapport de couverture

@@ -1,5 +1,7 @@
 # 📊 Qualité & Métriques — StockHub V2
 
+> ⚠️ **Note sur la documentation vivante** : Cette page est un **instantané d'audit horodaté** (Mars 2026) produit comme livrable de preuve pour le dossier RNCP. Pour consulter la couverture de code, les audits et les métriques en temps réel, se référer aux pipelines CI/CD sur [GitHub Actions](https://github.com/SandrineCipolla/stockHub_V2_front/actions), [Codecov](https://codecov.io/gh/SandrineCipolla/stockHub_V2_front) et [Chromatic](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/).
+
 ## Tableau de bord qualité (Mars 2026)
 
 | Indicateur | Score | Objectif | Outil |
@@ -228,8 +230,8 @@ Selon le RGPD (considérant 47) et les lignes directrices de la CNIL, les traite
 |---|---|
 | Accessibilité Lighthouse | **99/100** |
 | WCAG AA | **100% conforme** |
-| Tests d'interaction | **44 tests** (9 composants) |
-| Composants documentés | **18/18** |
+| Tests d'interaction | [Voir Chromatic Storybook](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/) |
+| Composants documentés | Storybook à jour |
 
 **Rapport Lighthouse DS** : [sandrinecipolla.github.io/stockhub_design_system](https://sandrinecipolla.github.io/stockhub_design_system/)
 

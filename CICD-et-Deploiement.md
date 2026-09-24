@@ -13,7 +13,7 @@ Chaque repository dispose de son propre pipeline GitHub Actions, et tous partage
 ```yaml
 Jobs :
 ├── quality        # TypeScript + ESLint + Knip
-├── test           # 464 tests Vitest
+├── test           # Tests Vitest
 ├── build          # Build Vite de production
 └── lighthouse-ci  # Score performance surveillé (seuil 90+)
 ```
@@ -53,7 +53,7 @@ lint-staged    # Prettier + ESLint sur fichiers modifiés uniquement
 tsc --noEmit   # Vérification TypeScript
 
 # Pre-push (~20s)
-vitest run     # 464 tests
+vitest run     # Vitest
 knip           # Code mort
 vite build     # Build vérifié
 ```
@@ -84,7 +84,7 @@ feature branch push → Build + Tests Playwright + Audit conventions
 continuous-integration  → toutes les branches (push + PR)
     ├── tsc --noEmit
     ├── npm run lint
-    └── npm run test:unit (304 tests Jest)
+    └── npm run test:unit (Jest)
 
 security-audit          → toutes les branches (push + PR)
     └── npm audit --audit-level=high (bloque si high/critical)

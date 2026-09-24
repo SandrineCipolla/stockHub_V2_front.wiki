@@ -10,10 +10,10 @@ StockHub V2 est une application **full-stack** décomposée en trois repositorie
 └──────────────────────┬──────────────────────────────┘
                        │ HTTPS
 ┌──────────────────────▼──────────────────────────────┐
-│          Frontend React 19 (Vercel)                  │
-│   stockHub_V2_front  ·  TypeScript 5.8               │
+│      Frontend React (Azure Static Web Apps)         │
+│   stockHub_V2_front  ·  TypeScript                  │
 │   TailwindCSS · Framer Motion · React Router         │
-│   @stockhub/design-system v1.3.1                     │
+│   @stockhub/design-system                           │
 └──────────────────────┬──────────────────────────────┘
                        │ REST API (Bearer JWT)
 ┌──────────────────────▼──────────────────────────────┐
@@ -31,7 +31,7 @@ StockHub V2 est une application **full-stack** décomposée en trois repositorie
 ┌─────────────────────────────────────────────────────┐
 │         Design System (npm package)                  │
 │   stockhub_design_system · Lit Element               │
-│   18 Web Components · Storybook (Chromatic)          │
+│   Web Components · Storybook (Chromatic)             │
 │   @stockhub/design-system                           │
 └─────────────────────────────────────────────────────┘
 ```

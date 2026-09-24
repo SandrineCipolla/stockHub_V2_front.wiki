@@ -50,17 +50,16 @@ StockHub V2
 
 ---
 
-## 🎯 Métriques clés (Mars 2026)
+## 🎯 Métriques & Qualité
 
-| Indicateur | Score | Outil |
-|---|---|---|
-| Performance Lighthouse | **99/100** | Lighthouse CI |
-| Accessibilité WCAG AA | **96/100** ✅ | axe-core |
-| Couverture tests | **74.97%** | Vitest Coverage |
-| Tests unitaires | **422+ passent** | Vitest |
-| Bundle size | **113.99 KB** gzippé | Vite |
-| EcoIndex | **Grade A** | GreenIT |
-| Vulnérabilités npm | **0** | npm audit |
+Les métriques en temps réel (couverture de code, audits d'accessibilité, résultats de build) sont suivies automatiquement par la CI/CD :
+
+| Indicateur | Source de Vérité |
+|---|---|
+| **Build & Tests CI** | [GitHub Actions Workflows](https://github.com/SandrineCipolla/stockHub_V2_front/actions) |
+| **Couverture de tests** | [Codecov Dashboard](https://codecov.io/gh/SandrineCipolla/stockHub_V2_front) |
+| **Accessibilité & Storybook** | [Chromatic Storybook](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/) |
+| **Audits Sécurité** | [GitHub Security Audit](https://github.com/SandrineCipolla/stockHub_V2_front/actions/workflows/security-audit.yml) |
 
 ---
 
