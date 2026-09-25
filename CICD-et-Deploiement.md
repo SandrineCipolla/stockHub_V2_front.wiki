@@ -25,9 +25,9 @@ git push main
     ↓
 GitHub Actions : quality + test + build ✅
     ↓
-Vercel : déploiement automatique
+Azure Static Web Apps : déploiement automatique
     ↓
-https://stock-hub-v2-front.vercel.app ✅
+https://brave-field-03611eb03.5.azurestaticapps.net ✅
 ```
 
 ### Workflow E2E Playwright (séparé, pas sur chaque push)
@@ -35,7 +35,7 @@ https://stock-hub-v2-front.vercel.app ✅
 ```yaml
 .github/workflows/e2e-frontend.yml
 Déclenchement : workflow_dispatch (manuel) OU cron lundi 6h UTC
-Cible : https://stock-hub-v2-front.vercel.app (app déployée, pas de webServer local)
+Cible : staging Vercel (branche `staging`, backend de test), jamais la production
 Étapes :
 ├── npx playwright install --with-deps chromium
 └── npm run test:e2e   # login réel Azure B2C + workflows (voir docs/E2E_TESTS_GUIDE.md)
@@ -163,8 +163,8 @@ VITE_AZURE_TENANT_ID=...
 
 | Branche | Usage | Déploiement |
 |---|---|---|
-| `main` | Code stable, production | ✅ Auto (Vercel / Azure) |
-| `staging` | Validation pre-prod | ✅ Auto (Render) |
+| `main` | Code stable, production | ✅ Auto (Azure Static Web Apps et Azure App Service) |
+| `staging` | Validation pre-prod | Front : Vercel, en réparation (#314). Le backend de test Render suit `main` |
 | `feat/XX-description` | Développement | ❌ |
 | `fix/XX-description` | Corrections | ❌ |
 

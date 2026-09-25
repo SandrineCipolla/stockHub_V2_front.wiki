@@ -1,7 +1,7 @@
 # 🏭 StockHub V2 — Documentation Projet
 
 > Plateforme intelligente de gestion d'inventaire familial  
-> **Projet RNCP Niveau 7** — Expert en Architecture et Développement Logiciel — Ada Tech School
+> **Projet RNCP Niveau 7** : Expert en Architecture et Développement Logiciel, formation Ada Tech School, certification INGETIS
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Ressource | Lien |
 |---|---|
-| 🚀 Application live | [stock-hub-v2-front.vercel.app](https://stock-hub-v2-front.vercel.app) |
+| 🚀 Application live | [Production Azure](https://brave-field-03611eb03.5.azurestaticapps.net) |
 | 📖 Storybook Design System | [Chromatic](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/) |
 | 📁 Frontend V2 | [stockHub_V2_front](https://github.com/SandrineCipolla/stockHub_V2_front) |
 | ⚙️ Backend | [stockhub_back](https://github.com/SandrineCipolla/stockhub_back) |
@@ -65,8 +65,9 @@ Les métriques en temps réel (couverture de code, audits d'accessibilité, rés
 
 ## 🗓️ Contexte RNCP
 
-**Certification visée** : RNCP Niveau 7 — Expert en Architecture et Développement Logiciel  
+**Certification visée** : RNCP Niveau 7 : Expert en Architecture et Développement Logiciel  
 **École** : Ada Tech School  
+**Organisme certificateur** : INGETIS  
 **Soutenance** : Mars 2027  
 **4 Blocs évalués** : Planification · Solutions techniques · Mise en production · Management
 

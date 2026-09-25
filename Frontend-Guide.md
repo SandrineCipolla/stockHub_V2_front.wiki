@@ -1,7 +1,7 @@
 # ⚛️ Frontend Guide — stockHub_V2_front
 
 **Repository** : [github.com/SandrineCipolla/stockHub_V2_front](https://github.com/SandrineCipolla/stockHub_V2_front)  
-**Demo live** : [stock-hub-v2-front.vercel.app](https://stock-hub-v2-front.vercel.app)
+**Demo live** : [Production Azure](https://brave-field-03611eb03.5.azurestaticapps.net)
 
 ---
 
@@ -627,16 +627,9 @@ Les wrappers React pour Web Components sont testés séparément (dédiés).
 
 ## CI/CD
 
-Le pipeline GitHub Actions sur chaque push :
+Liste et rôle des workflows GitHub Actions : voir [docs/14-CI-CD-WORKFLOWS.md](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/14-CI-CD-WORKFLOWS.md).
 
-```yaml
-# .github/workflows/
-├── ci.yml          # quality + tests + build
-├── deploy.yml      # Déploiement Vercel (main branch)
-└── lighthouse.yml  # Audit Lighthouse CI
-```
-
-- **Branche main** → déploiement automatique sur Vercel
+- **Branche main** → déploiement automatique sur Azure Static Web Apps
 - **Pull Requests** → vérification complète (lint + tests + build)
 - **Lighthouse CI** → score performance surveillé (seuil : 90+)
 

@@ -23,7 +23,7 @@
 
 ## Frontend (stockHub_V2_front)
 
-### Lighthouse (Vercel production)
+### Lighthouse (production)
 
 ```
 Performance   : 99/100  ⚡

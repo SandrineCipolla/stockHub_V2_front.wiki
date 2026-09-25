@@ -190,7 +190,7 @@ C4Container
   Person(user, "Utilisateur")
 
   System_Boundary(stockhub, "StockHub") {
-    Container(front, "Frontend SPA", "React 19, TypeScript, Vite", "UI, CSR, déployée sur Vercel")
+    Container(front, "Frontend SPA", "React 19, TypeScript, Vite", "UI, CSR, déployée sur Azure Static Web Apps")
     Container(back, "Backend API", "Node.js, Express, DDD", "REST /api/v1 et /api/v2, déployé sur Azure App Service")
     ContainerDb(db, "Base de données", "MySQL (Azure Flexible Server)", "Stocks, items, historique, prédictions, utilisateurs")
     Container(ds, "Design System", "Lit / Web Components (npm)", "18 composants sh-*, consommé au build par le front")
@@ -381,7 +381,7 @@ sequenceDiagram
 | Env | Frontend | Backend |
 |---|---|---|
 | Développement | `localhost:5173` | `localhost:3000` |
-| Production | Vercel | Azure App Service |
+| Production | Azure Static Web Apps | Azure App Service |
 | Design System | — | Chromatic (Storybook) |
 
 ---

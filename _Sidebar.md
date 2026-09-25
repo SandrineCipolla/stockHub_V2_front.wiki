@@ -23,5 +23,5 @@
 
 ---
 
-🚀 [App live](https://stock-hub-v2-front.vercel.app)
+🚀 [Production Azure](https://brave-field-03611eb03.5.azurestaticapps.net)
 📖 [Storybook](https://68f5fbe10f495706cb168751-nufqfdjaoc.chromatic.com/)
