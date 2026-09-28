@@ -53,7 +53,7 @@ Format : **`taille (plage heures)`**, ex. `M (3-7h)`.
 | **L** | 7–15h | Feature complexe multi-couches DDD, intégration Azure |
 | **XL** | 15h+ | Spike IA, architecture transverse, bloc RNCP complet |
 
-> Les estimations sont des ordres de grandeur, pas des engagements. Elles supposent des sessions focalisées sans interruption. Les plages horaires du `docs/ROADMAP.md` utilisent le même référentiel.
+> Les estimations sont des ordres de grandeur, pas des engagements. Elles supposent des sessions focalisées sans interruption. Les plages horaires du `docs/ROADMAP-GLOBAL.md` et du GitHub Project utilisent le même référentiel.
 
 ---
 
