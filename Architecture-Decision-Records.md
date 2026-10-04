@@ -28,7 +28,9 @@ Index du repo : [`docs/adr/INDEX.md`](https://github.com/SandrineCipolla/stockHu
 | [ADR-010](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-010-items-responsive-dual-view.md)       | Dual-view responsive items : mobile cards et desktop table                   | 2026-06 | Accepté               |
 | [ADR-011](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-011-playwright-auth-reelle.md)           | Playwright avec authentification interactive réelle pour les E2E             | 2026-07 | Accepté               |
 | [ADR-012](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-012-fetch-natif-plutot-quaxios.md)       | `fetch` natif plutôt qu'un client HTTP dédié (Axios, ky)                     | 2026-09 | Accepté               |
-| [ADR-013](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-013-production-azure-previews-vercel.md) | Production sur Azure Static Web Apps, Vercel pour les previews et le staging | 2026-09 | Accepté               |
+| [ADR-013](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-013-production-azure-previews-vercel.md) | Production sur Azure Static Web Apps, Vercel pour les previews et le staging | 2026-09    | Accepté               |
+| [ADR-014](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-014-diagrammes-generes-ou-mermaid.md)    | Diagrammes générés depuis le code, Mermaid sinon, draw.io pour le reste      | 2026-09-28 | Accepté               |
+| [ADR-015](https://github.com/SandrineCipolla/stockHub_V2_front/blob/main/docs/adr/ADR-015-staging-feature-azure-static-web-apps.md) | Environnements staging et feature sur Azure Static Web Apps, sans Vercel | 2026-10-04 | Proposé               |
 
 ## Backend (`stockhub_back`)
 
